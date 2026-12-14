@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
+import ChatbotWidget from "@/components/chatbotWidget";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -28,6 +29,7 @@ export default function RootLayout({
     <html lang="id" data-scroll-behavior="smooth">
       <body className={`${poppins.variable} font-sans antialiased`}>
         {children}
+        <ChatbotWidget />
       </body>
     </html>
   );
