@@ -1,84 +1,124 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Poppins } from "next/font/google";
 import Image from "next/image";
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-});
+const NAV_LINKS = [
+  { id: "beranda", href: "#beranda", label: "Beranda" },
+  { id: "fitur", href: "#fitur", label: "Fitur" },
+  { id: "eksplorasi", href: "#eksplorasi", label: "Eksplorasi" },
+  { id: "tentang", href: "#tentang", label: "Tentang" },
+  { id: "faq", href: "#faq", label: "FAQ" },
+];
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeSection, setActiveSection] = useState("beranda");
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 16);
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(
+        docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0
+      );
+
+      // Scroll-spy for active section indicator
+      const offsetY = y + 160;
+      let current = "beranda";
+      for (const link of NAV_LINKS) {
+        const el = document.getElementById(link.id);
+        if (el && el.offsetTop <= offsetY) {
+          current = link.id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <header
-      className={`absolute top-0 left-0 w-full z-40 ${poppins.className}`}
+      className={`sticky top-0 left-0 w-full z-40 transition-all duration-300 ${
+        scrolled
+          ? "bg-white/92 backdrop-blur-lg shadow-[0_6px_24px_rgba(24,26,42,0.06)] border-b border-purple-100"
+          : "bg-[#F7F5FF]/90 backdrop-blur-md border-b border-purple-100/60"
+      }`}
     >
-      <nav className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex items-center justify-between">
-        {/* Logo Image */}
-        <Link href="#beranda" className="flex items-center">
-          <div className="relative w-28 sm:w-32 md:w-36 h-auto">
-            <Image
-              src="/logo.png"
-              alt="Logo SKETCHOO"
-              width={160}
-              height={90}
-              priority
-              className="w-full h-auto object-contain"
-            />
-          </div>
+      <nav className="w-full max-w-[1040px] mx-auto px-5 sm:px-8 h-18 sm:h-20 flex items-center justify-between">
+        {/* Logo */}
+        <Link
+          href="#beranda"
+          className="flex items-center shrink-0 transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+        >
+          <Image
+            src="/logo.png"
+            alt="Logo SKETCHOO"
+            width={220}
+            height={140}
+            priority
+            className="h-14 sm:h-16 md:h-[70px] w-auto object-contain"
+          />
         </Link>
 
-        {/* Menu Navigasi Desktop */}
-        <div className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-800">
-          <Link
-            href="#beranda"
-            className="text-slate-950 border-b-2 border-[#5B3DF5] pb-0.5"
-          >
-            Beranda
-          </Link>
-          <Link
-            href="#fitur"
-            className="hover:text-[#5B3DF5] transition-colors"
-          >
-            Fitur Unggulan
-          </Link>
-          <Link
-            href="#tentang"
-            className="hover:text-[#5B3DF5] transition-colors"
-          >
-            Tentang Kami
-          </Link>
-          <Link
-            href="/auth/login"
-            className="hover:text-[#5B3DF5] transition-colors text-slate-500"
-          >
-            Portal
-          </Link>
+        {/* Center Nav Links with Live Scroll-Spy */}
+        <div className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+          {NAV_LINKS.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`relative py-1 transition-colors hover:text-[#181A2A] group ${
+                  isActive ? "font-bold text-[#181A2A]" : ""
+                }`}
+              >
+                {item.label}
+                <span
+                  className={`absolute left-0 -bottom-0.5 h-0.5 rounded-full bg-[#6C47FF] transition-all duration-300 ${
+                    isActive ? "w-5" : "w-0 group-hover:w-full"
+                  }`}
+                />
+              </Link>
+            );
+          })}
         </div>
 
-        {/* Tombol CTA & Hamburger */}
-        <div className="flex items-center gap-3">
-          <button className="hidden sm:inline-flex bg-[#6B46FF] hover:bg-[#5835ea] text-white font-bold text-xs md:text-sm px-5 md:px-6 py-2.5 rounded-full shadow-md transition-all hover:scale-105 active:scale-95 cursor-pointer">
-            Mainkan Secara Online
-          </button>
+        {/* Right Pill Pair */}
+        <div className="flex items-center gap-2.5">
+          <Link
+            href="/auth/login"
+            className="hidden sm:inline-flex items-center justify-center bg-[#181A2A] hover:bg-[#6C47FF] text-white font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-full transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97] shadow-sm"
+          >
+            Masuk
+          </Link>
+          <a
+            href="#faq"
+            className="hidden sm:inline-flex items-center justify-center border border-slate-300 hover:border-[#6C47FF] text-[#181A2A] hover:text-[#6C47FF] font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full bg-white transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97]"
+          >
+            Unduh App
+          </a>
 
-          {/* Hamburger Button untuk Mobile */}
           <button
             type="button"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 rounded-xl bg-white/80 backdrop-blur-sm border border-slate-200 text-slate-700 hover:text-[#5B3DF5] focus:outline-none shadow-sm cursor-pointer"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            className="md:hidden p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#6C47FF] cursor-pointer active:scale-95 transition-transform"
             aria-label="Toggle menu navigasi"
           >
             {isMobileMenuOpen ? (
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             ) : (
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             )}
@@ -86,53 +126,52 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* Dropdown Menu Mobile */}
+      {/* Razor-Thin Scroll Progress Bar */}
+      <div
+        aria-hidden="true"
+        className="h-[2.5px] w-full bg-transparent overflow-hidden"
+      >
+        <div
+          className="h-full w-full bg-gradient-to-r from-[#6C47FF] via-[#9E7BFF] to-[#F59E0B] origin-left transition-transform duration-75 ease-out"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
+      </div>
+
+      {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden mx-4 my-2 p-5 bg-white/95 backdrop-blur-md rounded-3xl border border-slate-100 shadow-xl space-y-4 animate-in fade-in slide-in-from-top-4 duration-200">
-          <div className="flex flex-col gap-3 font-semibold text-sm text-slate-700">
+        <div className="md:hidden border-t border-slate-200/70 bg-white px-4 py-4 space-y-2 animate-card-swap">
+          {NAV_LINKS.map((item) => (
             <Link
-              href="#beranda"
+              key={item.href}
+              href={item.href}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="py-2 px-3 rounded-xl hover:bg-slate-50 text-[#5B3DF5] font-bold"
+              className={`block py-2 px-3 rounded-xl text-sm font-semibold ${
+                activeSection === item.id
+                  ? "bg-[#F7F5FF] text-[#6C47FF]"
+                  : "text-slate-700 hover:bg-[#F7F5FF] hover:text-[#6C47FF]"
+              }`}
             >
-              Beranda
+              {item.label}
             </Link>
-            <Link
-              href="#fitur"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="py-2 px-3 rounded-xl hover:bg-slate-50 hover:text-[#5B3DF5]"
-            >
-              Fitur Unggulan
-            </Link>
-            <Link
-              href="#cara-main"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="py-2 px-3 rounded-xl hover:bg-slate-50 hover:text-[#5B3DF5]"
-            >
-              Cara Main
-            </Link>
-            <Link
-              href="#tentang"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="py-2 px-3 rounded-xl hover:bg-slate-50 hover:text-[#5B3DF5]"
-            >
-              Tentang Kami
-            </Link>
+          ))}
+          <div className="pt-2 flex flex-col gap-2 border-t border-slate-100">
             <Link
               href="/auth/login"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="py-2 px-3 rounded-xl hover:bg-slate-50 text-[#5B3DF5]"
+              className="block text-center py-2.5 px-4 rounded-full bg-[#181A2A] text-white text-sm font-semibold"
             >
-              Portal Login Guru / Admin
+              Masuk Portal
             </Link>
+            <a
+              href="https://play.google.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block text-center py-2.5 px-4 rounded-full border border-slate-300 text-sm font-semibold text-[#181A2A]"
+            >
+              Unduh App
+            </a>
           </div>
-
-          <button
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="w-full bg-[#6B46FF] hover:bg-[#5835ea] text-white font-bold text-xs py-3 rounded-xl shadow-md transition-all active:scale-95"
-          >
-            Mainkan Secara Online
-          </button>
         </div>
       )}
     </header>

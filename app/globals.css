@@ -6,25 +6,276 @@ html {
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #181a2a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+@keyframes drawStroke {
+  from {
+    stroke-dashoffset: 360;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sketchDraw {
+  from {
+    stroke-dashoffset: 520;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes dashFlow {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes popDoodle {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-10deg) translate3d(0, 10px, 0);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.1) rotate(3deg) translate3d(0, -3px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(1.2deg);
+  }
+}
+
+@keyframes floatAlt {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(6px, 8px, 0) rotate(-1.5deg);
+  }
+}
+
+@keyframes orbitGentle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(4px, -6px, 0) scale(1.03);
+  }
+  66% {
+    transform: translate3d(-4px, 4px, 0) scale(0.98);
+  }
+}
+
+@keyframes heroPhoneIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes fadeUpIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@keyframes slideFromRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes slideFromLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sliderProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cardSwapIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes subtleGlowPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(108, 71, 255, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(108, 71, 255, 0);
+  }
+}
+
+.animate-draw-stroke {
+  stroke-dasharray: 360;
+  stroke-dashoffset: 360;
+  animation: drawStroke 1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+}
+
+.animate-sketch-draw {
+  stroke-dasharray: 520;
+  stroke-dashoffset: 520;
+  animation: sketchDraw 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+}
+
+.animate-dash-flow {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 2.2s linear infinite;
+}
+
+.animate-pop-doodle {
+  opacity: 0;
+  animation: popDoodle 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.8s ease-in-out infinite;
+}
+
+.animate-float-alt {
+  animation: floatAlt 5.6s ease-in-out infinite;
+}
+
+.animate-orbit-gentle {
+  animation: orbitGentle 6.4s ease-in-out infinite;
+}
+
+.animate-hero-phone {
+  animation: heroPhoneIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+
+.animate-fade-up {
+  animation: fadeUpIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-right {
+  animation: slideFromRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-left {
+  animation: slideFromLeft 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slider-progress {
+  transform-origin: left;
+  animation: sliderProgress 3.8s linear forwards;
+}
+
+.animate-card-swap {
+  animation: cardSwapIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-glow-pulse {
+  animation: subtleGlowPulse 2.8s ease-in-out infinite;
+}
+
+/* Native CSS Scroll-Driven Animation enhancement where supported */
+@supports (animation-timeline: view()) {
+  @keyframes scrollParallaxShift {
+    from {
+      transform: translate3d(0, 18px, 0);
+    }
+    to {
+      transform: translate3d(0, -18px, 0);
+    }
+  }
+
+  .scroll-parallax-css {
+    animation: scrollParallaxShift linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-draw-stroke,
+  .animate-sketch-draw,
+  .animate-dash-flow,
+  .animate-pop-doodle,
+  .animate-float-slow,
+  .animate-float-alt,
+  .animate-orbit-gentle,
+  .animate-hero-phone,
+  .animate-fade-up,
+  .animate-slide-right,
+  .animate-slide-left,
+  .animate-slider-progress,
+  .animate-card-swap,
+  .animate-glow-pulse,
+  .scroll-parallax-css {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    stroke-dashoffset: 0 !important;
+  }
 }

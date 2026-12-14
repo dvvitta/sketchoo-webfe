@@ -1,73 +1,196 @@
+import Image from "next/image";
 import Link from "next/link";
+import AnimatedStat from "@/components/animatedStat";
+import HeroShowcase from "@/components/heroShowcase";
+import ScrollParallax from "@/components/scrollParallax";
+import ScrollReveal from "@/components/scrollReveal";
+
+const STATS = [
+  { target: 10, suffix: "", label: "Objek Sketsa", sub: "Dikenali AI" },
+  { target: 3, suffix: "", label: "Mode Belajar", sub: "Interaktif" },
+  { target: 92, suffix: "%", label: "Akurasi Model", sub: "QuickDraw CNN" },
+  { staticText: "Gratis", label: "Google Play", sub: "Ramah Anak" },
+];
 
 export default function HeroSection() {
   return (
     <section
       id="beranda"
-      className="relative w-full min-h-[520px] sm:min-h-[580px] lg:min-h-[680px] flex items-center overflow-hidden bg-cover bg-center lg:bg-right pt-24 sm:pt-28 md:pt-32"
-      style={{ backgroundImage: "url('/Unknown.png')" }}
+      className="w-full bg-[radial-gradient(ellipse_at_top_left,_#EFEAFE_0%,_#F8F6FF_45%,_#FFFFFF_100%)] overflow-hidden"
     >
-      {/* Kontainer Konten Sisi Kiri */}
-      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 relative z-10">
-        <div className="max-w-xl space-y-4 sm:space-y-6 text-left">
-          {/* Judul Utama */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-[#5B3DF5] tracking-tight drop-shadow-sm">
-            SKETCHOO!
-          </h1>
+      <div className="max-w-[1040px] mx-auto px-5 sm:px-8 pt-7 sm:pt-10 pb-10 sm:pb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+          {/* Left: Bold 3-Line Headline + Animated Brush Underline */}
+          <div className="lg:col-span-7 space-y-5 text-left relative animate-fade-up">
+            <div className="relative inline-block">
+              {/* Animated Purple Doodle Flourish */}
+              <svg
+                aria-hidden="true"
+                className="hidden sm:block absolute -top-5 -right-10 w-14 h-12 text-[#6C47FF] animate-pop-doodle"
+                viewBox="0 0 64 52"
+                fill="none"
+              >
+                <path
+                  d="M12 30 C16 14, 24 10, 26 24 M30 22 C36 8, 48 12, 42 26 M48 30 C56 26, 60 32, 52 38"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </svg>
 
-          {/* Deskripsi */}
-          <p className="text-base sm:text-lg md:text-xl text-slate-800 font-semibold leading-relaxed max-w-md">
-            Ruang bermain dan belajar interaktif untuk si kecil melatih logika,
-            bebas berimajinasi, dan belajar tanpa rasa bosan.
-          </p>
+              <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-extrabold text-[#181A2A] leading-[1.12] tracking-tight">
+                Dari Goresan
+                <br />
+                Pensil Jadi
+                <br />
+                <span className="relative inline-block">
+                  Cerita Seru!
+                  {/* Animated Hand-drawn Amber Underline */}
+                  <svg
+                    aria-hidden="true"
+                    className="absolute left-0 -bottom-2.5 w-full h-4 text-[#F59E0B]"
+                    viewBox="0 0 260 16"
+                    fill="none"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      d="M3 10.5 C68 4.5, 165 4, 257 9.5"
+                      stroke="currentColor"
+                      strokeWidth="4.5"
+                      strokeLinecap="round"
+                      className="animate-draw-stroke"
+                    />
+                    <path
+                      d="M24 13.5 C95 10, 185 10, 238 12.5"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      opacity="0.7"
+                      className="animate-draw-stroke"
+                    />
+                  </svg>
+                </span>
+              </h1>
+            </div>
 
-          {/* Tombol Aksi */}
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-2">
-            {/* Badge Google Play */}
-            <a
-              href="https://play.google.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block transition-transform hover:scale-105 active:scale-95"
+            <p className="text-base sm:text-lg text-slate-500 leading-relaxed max-w-md pt-1">
+              Anak bebas menggambar di kanvas digital, lalu AI mengenali
+              sketsanya dan menyulapnya menjadi kisah fabel interaktif.
+            </p>
+
+            {/* Primary CTA Row */}
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <Link
+                href="#eksplorasi"
+                className="group inline-flex items-center justify-center gap-2 bg-[#181A2A] hover:bg-[#6C47FF] text-white font-semibold text-sm px-7 py-3.5 rounded-full transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97] shadow-sm"
+              >
+                <span>Mulai Belajar</span>
+                <span
+                  aria-hidden="true"
+                  className="transition-transform duration-200 group-hover:translate-x-1"
+                >
+                  &rarr;
+                </span>
+              </Link>
+
+              <a
+                href="https://play.google.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Temukan di Google Play"
+                className="inline-block transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]"
+              >
+                <Image
+                  src="/google-play-badge.png"
+                  alt="Temukan di Google Play"
+                  width={202}
+                  height={78}
+                  priority
+                  className="h-12 sm:h-[52px] w-auto object-contain"
+                />
+              </a>
+            </div>
+          </div>
+
+          {/* Right: Interactive 3D-Tilt Phone Mockup + Floating Clouds */}
+          <div className="lg:col-span-5 relative flex justify-center">
+            <svg
+              aria-hidden="true"
+              className="hidden sm:block pointer-events-none absolute top-2 left-0 w-20 h-12 text-white drop-shadow-sm animate-float-slow"
+              viewBox="0 0 100 56"
+              fill="currentColor"
             >
-              <div className="bg-black text-white px-3.5 sm:px-4 py-2 rounded-xl flex items-center gap-2.5 sm:gap-3 border border-neutral-700 shadow-md">
-                <svg className="w-6 sm:w-7 h-6 sm:h-7 flex-shrink-0" viewBox="0 0 512 512">
-                  <path
-                    fill="#00F076"
-                    d="M380.9 237.9L108.6 80.6c-21.7-12.5-44.6-2-44.6 23.1v404.6c0 25.1 22.9 35.6 44.6 23.1l272.3-157.3c21.8-12.6 21.8-33.6 0-46.2z"
-                  />
-                  <path
-                    fill="#00D2FF"
-                    d="M380.9 237.9L108.6 80.6c-21.7-12.5-44.6-2-44.6 23.1v152.3l209.6 121 107.3-62.1c21.8-12.6 21.8-33.6 0-46.2z"
-                  />
-                  <path
-                    fill="#FF3333"
-                    d="M64 103.7v304.6c0 25.1 22.9 35.6 44.6 23.1l272.3-157.3L273.6 256 64 103.7z"
-                  />
-                  <path
-                    fill="#FFD400"
-                    d="M380.9 274.1L273.6 212 64 333.3v75c0 25.1 22.9 35.6 44.6 23.1l272.3-157.3z"
-                  />
-                </svg>
+              <path d="M24 44h52a14 14 0 002-27.8A20 20 0 0039 11a16 16 0 00-15 33z" />
+            </svg>
+            <svg
+              aria-hidden="true"
+              className="hidden sm:block pointer-events-none absolute top-10 -right-2 w-20 h-12 text-white drop-shadow-sm animate-float-alt"
+              viewBox="0 0 100 56"
+              fill="currentColor"
+            >
+              <path d="M24 44h52a14 14 0 002-27.8A20 20 0 0039 11a16 16 0 00-15 33z" />
+            </svg>
+            <svg
+              aria-hidden="true"
+              className="hidden sm:block pointer-events-none absolute top-14 right-2 w-14 h-10 text-[#6C47FF]/55 animate-float-slow"
+              viewBox="0 0 64 48"
+              fill="none"
+            >
+              <path
+                d="M8 16 Q16 8 22 16 Q28 8 36 16 M38 30 Q44 24 49 30 Q54 24 60 30"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+            <svg
+              aria-hidden="true"
+              className="hidden lg:block pointer-events-none absolute -bottom-4 -left-4 w-56 h-20 text-[#6C47FF]/30"
+              viewBox="0 0 240 90"
+              fill="none"
+            >
+              <path
+                d="M12 18 C6 66, 130 82, 224 42"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
 
-                <div className="flex flex-col text-left leading-none justify-center">
-                  <span className="text-[8px] sm:text-[9px] uppercase tracking-wider text-neutral-300 font-medium">
-                    GET IT ON
+            <div className="animate-hero-phone">
+              <ScrollParallax speed={-0.06}>
+                <HeroShowcase />
+              </ScrollParallax>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Full-Width SKETCHOO Purple Highlights Bar */}
+      <div className="w-full bg-[#6C47FF] text-white">
+        <div className="max-w-[1040px] mx-auto px-5 sm:px-8 py-6 sm:py-7">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x lg:divide-white/25">
+            {STATS.map((item, idx) => (
+              <ScrollReveal key={item.label} delayMs={idx * 90}>
+                <div className="flex items-center gap-3.5 lg:px-8 first:lg:pl-0 last:lg:pr-0">
+                  <span className="text-3xl sm:text-4xl font-extrabold tracking-tight shrink-0">
+                    <AnimatedStat
+                      target={item.target}
+                      suffix={item.suffix}
+                      staticText={item.staticText}
+                    />
                   </span>
-                  <span className="text-[15px] sm:text-[17px] font-bold text-white tracking-tight mt-0.5 font-sans">
-                    Google Play
-                  </span>
+                  <div className="leading-tight">
+                    <p className="text-xs sm:text-sm font-bold text-white">
+                      {item.label}
+                    </p>
+                    <p className="text-[11px] sm:text-xs text-purple-100/90 mt-0.5">
+                      {item.sub}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </a>
-
-            {/* Link Cara Main */}
-            <Link
-              href="#cara-main"
-              className="text-[#6B46FF] hover:text-[#532fe0] font-extrabold text-sm sm:text-base flex items-center gap-2 transition-transform hover:translate-x-1"
-            >
-              Lihat Cara Main &rarr;
-            </Link>
+              </ScrollReveal>
+            ))}
           </div>
         </div>
       </div>

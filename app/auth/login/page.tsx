@@ -4,13 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus_Jakarta_Sans } from "next/font/google";
 import { authService } from "@/services/auth.service";
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-});
 
 export default function LoginPage() {
   const router = useRouter();
@@ -59,155 +53,186 @@ export default function LoginPage() {
   };
 
   return (
-    <div
-      className={`min-h-screen w-full flex items-center justify-center relative overflow-hidden bg-[#D8CEFA] p-4 sm:p-6 md:p-8 ${jakarta.className}`}
-    >
-      {/* Background Ilustrasi */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <Image
-          src="/login-bg.png"
-          alt="Latar Login Sketchoo"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center"
+    <main className="min-h-screen w-full bg-[#F1F2F8] text-[#111827] flex items-center justify-center p-3 sm:p-6 lg:p-10">
+      {/* Main Rounded Card Container (Matching Reference Layout) */}
+      <div className="relative w-full max-w-[1040px] bg-white rounded-[28px] sm:rounded-[34px] p-4 sm:p-6 lg:p-7 shadow-[0_24px_70px_rgba(23,21,43,0.08)] border border-slate-100 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+        {/* Subtle Corner Lavender Accent Glow (Top Right) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#5B5CF6]/15 blur-3xl"
         />
-      </div>
 
-      {/* Kontainer Utama */}
-      <div className="relative z-10 w-full max-w-6xl flex flex-col lg:flex-row items-center justify-center lg:justify-between py-4 sm:py-8">
-        
-        {/* Spacer Maskot Harimau di Kiri */}
-        <div className="hidden lg:block w-1/2" />
+        {/* Left Indigo Card with Headline + 3D Character */}
+        <section className="relative lg:col-span-6 rounded-[24px] bg-gradient-to-br from-[#7B5BFF] to-[#5B3DF5] text-white p-7 sm:p-9 lg:p-10 flex flex-col justify-between overflow-hidden min-h-[420px] sm:min-h-[500px]">
+          <div className="space-y-3 relative z-10 max-w-sm">
+            <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold leading-[1.18] tracking-tight">
+              Kelola kelas lebih mudah lewat satu dashboard
+            </h1>
+            <p className="text-xs sm:text-sm text-purple-100/90 leading-relaxed">
+              Pantau aktivitas siswa, bagikan kode kelas, dan atur portal
+              belajar SKETCHOO dengan rapi.
+            </p>
+          </div>
 
-        {/* Card Form Login Putih Rounded di Kanan */}
-        <div className="w-full max-w-[420px] bg-white/95 backdrop-blur-md rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-9 shadow-2xl shadow-indigo-900/15 border border-white/90 relative">
-          
-          {/* Tombol Kembali ke Beranda */}
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-[#6A4BF7] transition-colors mb-4 group"
-          >
-            <span className="w-7 h-7 rounded-full bg-[#F4F1FD] flex items-center justify-center group-hover:bg-[#6A4BF7] group-hover:text-white transition-all shadow-sm">
+          <div className="relative z-10 mt-6 -mx-4 -mb-6 sm:-mb-8 flex justify-center">
+            <Image
+              src="/login-character.svg"
+              alt="Ilustrasi karakter 3D admin SKETCHOO di meja kerja"
+              width={560}
+              height={360}
+              priority
+              className="w-full max-w-[440px] h-auto object-contain"
+            />
+          </div>
+        </section>
+
+        {/* Right Form Panel */}
+        <section className="relative z-10 lg:col-span-6 flex flex-col justify-between py-4 px-2 sm:px-6 lg:px-8">
+          {/* Top Back Link */}
+          <div className="flex justify-end">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#6C47FF] transition-colors"
+            >
               <svg
                 className="w-3.5 h-3.5"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.5"
+                strokeWidth={2.2}
                 viewBox="0 0 24 24"
               >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
-            </span>
-            <span>Kembali ke Beranda</span>
-          </Link>
-
-          {/* Judul & Keterangan */}
-          <div className="text-center mb-6">
-            <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#5B3DF5] tracking-tight">
-              Login Akun
-            </h1>
-            <p className="text-xs sm:text-[13px] text-slate-500 font-medium mt-1">
-              Masuk ke portal manajemen SKETCHOO
-            </p>
+              <span>Kembali ke Beranda</span>
+            </Link>
           </div>
 
-          {/* Pesan Error Response Backend */}
-          {errorMessage && (
-            <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold flex items-center gap-2">
-              <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span>{errorMessage}</span>
+          {/* Centered Form Content */}
+          <div className="w-full max-w-[360px] mx-auto my-auto py-6">
+            {/* Logo & Heading Centered */}
+            <div className="flex flex-col items-center text-center mb-7">
+              <Link href="/" className="mb-3">
+                <Image
+                  src="/logo.png"
+                  alt="Logo SKETCHOO"
+                  width={180}
+                  height={115}
+                  priority
+                  className="h-14 sm:h-16 w-auto object-contain"
+                />
+              </Link>
+              <h2 className="text-2xl sm:text-[26px] font-extrabold text-[#111827] tracking-tight">
+                Selamat Datang Kembali
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                Silakan masuk ke akun portal sekolah Anda
+              </p>
             </div>
-          )}
 
-          {/* Form Input */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            
-            {/* Input Email */}
-            <div>
-              <label className="block text-xs font-bold text-slate-600 mb-2 ml-1">
-                Email
-              </label>
-              <div className="relative flex items-center">
-                <span className="absolute left-4 text-[#8C7BDB] pointer-events-none">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                </span>
+            {errorMessage && (
+              <div
+                role="alert"
+                className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-start gap-2"
+              >
+                <svg
+                  className="w-4 h-4 shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.2}
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-3.5">
+              <div>
+                <label htmlFor="login-email" className="sr-only">
+                  Email
+                </label>
                 <input
+                  id="login-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nama@email.com"
-                  className="w-full pl-12 pr-4 py-3 rounded-2xl bg-[#F7F6FD] border border-[#E9E4FA] text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#6A4BF7] focus:ring-2 focus:ring-[#6A4BF7]/20 transition-all font-semibold"
+                  placeholder="Email"
+                  className="w-full px-4 py-3.5 rounded-xl bg-[#F6F4FD] border border-transparent text-sm text-[#111827] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#6C47FF] focus:ring-2 focus:ring-[#6C47FF]/15 transition-colors font-medium"
                 />
               </div>
-            </div>
 
-            {/* Input Password */}
-            <div>
-              <label className="block text-xs font-bold text-slate-600 mb-2 ml-1">
-                Kata Sandi
-              </label>
               <div className="relative flex items-center">
-                <span className="absolute left-4 text-[#8C7BDB] pointer-events-none">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                    <rect x="5" y="11" width="14" height="10" rx="2" />
-                    <circle cx="12" cy="16" r="1.5" />
-                    <path d="M8 11V7a4 4 0 018 0v4" />
-                  </svg>
-                </span>
+                <label htmlFor="login-password" className="sr-only">
+                  Kata Sandi
+                </label>
                 <input
+                  id="login-password"
                   type={showPassword ? "text" : "password"}
                   required
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full pl-12 pr-12 py-3 rounded-2xl bg-[#F7F6FD] border border-[#E9E4FA] text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#6A4BF7] focus:ring-2 focus:ring-[#6A4BF7]/20 transition-all font-semibold"
+                  placeholder="Password"
+                  className="w-full pl-4 pr-11 py-3.5 rounded-xl bg-[#F6F4FD] border border-transparent text-sm text-[#111827] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#6C47FF] focus:ring-2 focus:ring-[#6C47FF]/15 transition-colors font-medium"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 text-[#8C7BDB] hover:text-[#6A4BF7] transition p-0.5 cursor-pointer"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                  className="absolute right-3.5 text-slate-400 hover:text-[#6C47FF] transition-colors p-0.5 cursor-pointer"
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                  </svg>
+                  {showPassword ? (
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                    </svg>
+                  ) : (
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                  )}
                 </button>
               </div>
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full mt-2 py-3.5 px-6 rounded-xl bg-[#6C47FF] hover:bg-[#5734E8] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-purple-500/20"
+              >
+                {isLoading ? (
+                  <>
+                    <svg className="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                    </svg>
+                    <span>Memproses...</span>
+                  </>
+                ) : (
+                  <span>Masuk</span>
+                )}
+              </button>
+            </form>
+
+            {/* Bottom Divider Note */}
+            <div className="mt-6 flex items-center gap-3 text-[11px] text-slate-400">
+              <span className="flex-1 h-px bg-slate-200" />
+              <span>Akses Portal Sekolah</span>
+              <span className="flex-1 h-px bg-slate-200" />
             </div>
 
-            {/* Tombol Masuk dengan Indikator Loading */}
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full mt-3 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#6A4BF7] to-[#7E57FA] hover:from-[#5A38F5] hover:to-[#7046FA] disabled:opacity-70 disabled:cursor-not-allowed text-white font-bold text-sm tracking-wide shadow-lg shadow-indigo-400/30 transition-all duration-200 hover:scale-[1.01] active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
-            >
-              {isLoading ? (
-                <>
-                  <svg className="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                  </svg>
-                  <span>Memproses...</span>
-                </>
-              ) : (
-                <>
-                  <span>Masuk</span>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
-                </>
-              )}
-            </button>
-          </form>
+            <p className="mt-3 text-center text-xs text-slate-500 leading-relaxed">
+              Siswa masuk lewat aplikasi Android <strong className="text-[#111827]">SKETCHOO</strong> menggunakan kode kelas dari guru.
+            </p>
+          </div>
 
-        </div>
+          <div className="text-center lg:text-right text-[11px] text-slate-400">
+            &copy; 2026 SKETCHOO
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

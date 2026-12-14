@@ -1,63 +1,46 @@
-import { Nunito } from "next/font/google";
-
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["600", "700", "800", "900"],
-});
+import Image from "next/image";
+import Link from "next/link";
 
 export default function CtaBanner() {
   return (
-    <section className="w-full max-w-5xl mx-auto px-4 sm:px-6 pb-16 sm:pb-28 md:pb-36">
-      <div className="w-full rounded-[24px] sm:rounded-[30px] bg-gradient-to-r from-[#5034EB] via-[#6345F5] to-[#927CFF] px-5 sm:px-8 py-8 sm:py-11 text-center text-white shadow-lg shadow-indigo-500/15 flex flex-col items-center space-y-3">
-        {/* Headline */}
-        <h2
-          className={`${nunito.className} text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight drop-shadow-sm`}
-        >
-          Yuk, mulai main bareng si kecil!
-        </h2>
+    <section
+      id="unduh"
+      className="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20"
+    >
+      <div className="rounded-3xl bg-[#181A2A] text-white px-6 sm:px-12 py-10 sm:py-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        <div className="space-y-2 max-w-xl">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Siap menemani si kecil berkarya hari ini?
+          </h2>
+          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+            Unduh SKETCHOO di Google Play Store atau masuk ke portal sekolah
+            untuk mengelola kelas dan siswa.
+          </p>
+        </div>
 
-        {/* Subtitle */}
-        <p className={`${nunito.className} text-xs sm:text-sm font-semibold text-white/90`}>
-          Gratis diunduh di Google Play.
-        </p>
-
-        {/* Badge Google Play */}
-        <div className="pt-2">
+        <div className="flex flex-wrap items-center gap-3.5 shrink-0">
           <a
             href="https://play.google.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block transition-transform hover:scale-105 active:scale-95 shadow-md rounded-xl"
+            aria-label="Temukan di Google Play"
+            className="inline-block transition-transform hover:scale-[1.03] active:scale-[0.98]"
           >
-            <div className="bg-black text-white px-3.5 py-1.5 rounded-xl flex items-center gap-2.5 border border-neutral-700">
-              <svg className="w-6 h-6 flex-shrink-0" viewBox="0 0 512 512">
-                <path
-                  fill="#00F076"
-                  d="M380.9 237.9L108.6 80.6c-21.7-12.5-44.6-2-44.6 23.1v404.6c0 25.1 22.9 35.6 44.6 23.1l272.3-157.3c21.8-12.6 21.8-33.6 0-46.2z"
-                />
-                <path
-                  fill="#00D2FF"
-                  d="M380.9 237.9L108.6 80.6c-21.7-12.5-44.6-2-44.6 23.1v152.3l209.6 121 107.3-62.1c21.8-12.6 21.8-33.6 0-46.2z"
-                />
-                <path
-                  fill="#FF3333"
-                  d="M64 103.7v304.6c0 25.1 22.9 35.6 44.6 23.1l272.3-157.3L273.6 256 64 103.7z"
-                />
-                <path
-                  fill="#FFD400"
-                  d="M380.9 274.1L273.6 212 64 333.3v75c0 25.1 22.9 35.6 44.6 23.1l272.3-157.3z"
-                />
-              </svg>
-              <div className="flex flex-col text-left leading-none justify-center">
-                <span className="text-[8px] uppercase tracking-wider text-neutral-300 font-medium">
-                  GET IT ON
-                </span>
-                <span className="text-[15px] font-bold text-white tracking-tight mt-0.5 font-sans">
-                  Google Play
-                </span>
-              </div>
-            </div>
+            <Image
+              src="/google-play-badge.png"
+              alt="Temukan di Google Play"
+              width={202}
+              height={78}
+              className="h-13 sm:h-14 w-auto object-contain"
+            />
           </a>
+
+          <Link
+            href="/auth/login"
+            className="inline-flex items-center justify-center px-6 py-3 rounded-full border border-white/25 hover:bg-white/10 text-sm font-bold text-white transition-colors"
+          >
+            Portal Sekolah
+          </Link>
         </div>
       </div>
     </section>

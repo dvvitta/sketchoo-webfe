@@ -1,0 +1,219 @@
+<svg width="560" height="360" viewBox="0 0 560 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Soft Studio Shadows -->
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1E1B4B" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#1E1B4B" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 3D Skin & Blush -->
+    <radialGradient id="skinGrad" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#FFE4D6"/>
+      <stop offset="65%" stop-color="#FBC5AC"/>
+      <stop offset="100%" stop-color="#E89D7E"/>
+    </radialGradient>
+
+    <!-- 3D Hat -->
+    <linearGradient id="hatTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="hatBrimGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+
+    <!-- 3D Sweater -->
+    <radialGradient id="sweaterGrad" cx="35%" cy="25%" r="75%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </radialGradient>
+
+    <!-- 3D Desk Surface -->
+    <linearGradient id="deskTopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A5B4FC"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="deskLegGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4338CA"/>
+      <stop offset="50%" stop-color="#312E81"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+
+    <!-- 3D Monitor & Laptop -->
+    <linearGradient id="monitorBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="monitorScreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <linearGradient id="laptopLidGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F43F5E"/>
+      <stop offset="100%" stop-color="#BE123C"/>
+    </linearGradient>
+
+    <!-- 3D Chair -->
+    <linearGradient id="chairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#312E81"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+
+    <!-- 3D Plant -->
+    <radialGradient id="cactusGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#86EFAC"/>
+      <stop offset="65%" stop-color="#22C55E"/>
+      <stop offset="100%" stop-color="#15803D"/>
+    </radialGradient>
+    <linearGradient id="potGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="55%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Floor Shadows -->
+  <ellipse cx="290" cy="322" rx="220" ry="18" fill="url(#floorShadow)"/>
+  <ellipse cx="64" cy="322" rx="34" ry="8" fill="url(#floorShadow)"/>
+
+  <!-- Potted Plant (Left) -->
+  <g transform="translate(36 232)">
+    <!-- Cactus Body -->
+    <rect x="14" y="8" width="28" height="54" rx="14" fill="url(#cactusGrad)"/>
+    <rect x="2" y="24" width="14" height="24" rx="7" fill="url(#cactusGrad)"/>
+    <!-- Pot Rim & Body -->
+    <polygon points="8,54 48,54 42,88 14,88" fill="url(#potGrad)"/>
+    <rect x="5" y="48" width="46" height="9" rx="4.5" fill="#FDBA74"/>
+  </g>
+
+  <!-- Swivel Chair Back & Base -->
+  <g>
+    <!-- Backrest -->
+    <rect x="242" y="138" width="84" height="72" rx="20" fill="url(#chairGrad)"/>
+    <!-- Stem -->
+    <rect x="279" y="252" width="10" height="44" rx="4" fill="#CBD5E1"/>
+    <!-- Base Legs -->
+    <path d="M284 294 L252 314 M284 294 L316 314 M284 294 L284 316" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="250" cy="316" r="5" fill="#1E1B4B"/>
+    <circle cx="284" cy="318" r="5" fill="#1E1B4B"/>
+    <circle cx="318" cy="316" r="5" fill="#1E1B4B"/>
+  </g>
+
+  <!-- Character Legs & Sneakers (under desk) -->
+  <g>
+    <!-- Left Leg -->
+    <path d="M256 236 L222 276" stroke="#1D4ED8" stroke-width="22" stroke-linecap="round"/>
+    <!-- Right Leg -->
+    <path d="M310 236 L344 276" stroke="#1D4ED8" stroke-width="22" stroke-linecap="round"/>
+    <!-- Sneakers -->
+    <g transform="translate(198 268) rotate(-14)">
+      <rect x="0" y="0" width="38" height="20" rx="10" fill="#2563EB"/>
+      <rect x="0" y="14" width="38" height="6" rx="3" fill="#FFFFFF"/>
+    </g>
+    <g transform="translate(332 260) rotate(14)">
+      <rect x="0" y="0" width="38" height="20" rx="10" fill="#2563EB"/>
+      <rect x="0" y="14" width="38" height="6" rx="3" fill="#FFFFFF"/>
+    </g>
+  </g>
+
+  <!-- Character Torso, Arms & Head (behind desk top) -->
+  <g>
+    <!-- Raised Right Arm (Waving / Peace Sign) -->
+    <path d="M322 162 C352 152, 376 124, 384 94" stroke="url(#sweaterGrad)" stroke-width="24" stroke-linecap="round" fill="none"/>
+    <!-- Hand + Peace Fingers -->
+    <circle cx="385" cy="86" r="12" fill="url(#skinGrad)"/>
+    <rect x="377" y="64" width="6.5" height="20" rx="3.2" transform="rotate(-12 377 64)" fill="url(#skinGrad)"/>
+    <rect x="387" y="64" width="6.5" height="20" rx="3.2" transform="rotate(14 387 64)" fill="url(#skinGrad)"/>
+
+    <!-- Left Arm reaching to desk -->
+    <path d="M246 164 C228 176, 224 190, 232 200" stroke="url(#sweaterGrad)" stroke-width="22" stroke-linecap="round" fill="none"/>
+    <circle cx="236" cy="202" r="10" fill="url(#skinGrad)"/>
+
+    <!-- Torso Sweater -->
+    <rect x="244" y="142" width="80" height="72" rx="32" fill="url(#sweaterGrad)"/>
+    <!-- Cute Yellow Star Badge on Sweater -->
+    <path d="M284 166 L287.5 174 L296 175 L289.5 181 L291.5 189 L284 185 L276.5 189 L278.5 181 L272 175 L280.5 174 Z" fill="#FBBF24"/>
+
+    <!-- Neck -->
+    <rect x="275" y="128" width="18" height="18" rx="8" fill="#E89D7E"/>
+
+    <!-- Head -->
+    <circle cx="284" cy="108" r="30" fill="url(#skinGrad)"/>
+    <!-- Ears -->
+    <circle cx="253" cy="110" r="7" fill="#FBC5AC"/>
+    <circle cx="315" cy="110" r="7" fill="#FBC5AC"/>
+    <!-- Hair Bangs -->
+    <path d="M256 96 C264 78, 304 78, 312 96 C302 90, 290 94, 284 89 C276 94, 265 90, 256 96 Z" fill="#1E1B4B"/>
+    <!-- Eyes & Blush -->
+    <circle cx="272" cy="108" r="4" fill="#1E1B4B"/>
+    <circle cx="296" cy="108" r="4" fill="#1E1B4B"/>
+    <circle cx="273" cy="106.5" r="1.3" fill="#FFFFFF"/>
+    <circle cx="297" cy="106.5" r="1.3" fill="#FFFFFF"/>
+    <ellipse cx="264" cy="116" rx="5.5" ry="3.2" fill="#FB7185" opacity="0.55"/>
+    <ellipse cx="304" cy="116" rx="5.5" ry="3.2" fill="#FB7185" opacity="0.55"/>
+    <!-- Happy Smile -->
+    <path d="M277 119 Q284 126 291 119" stroke="#9A3412" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+
+    <!-- Stylish Hat -->
+    <path d="M262 82 C264 62, 304 62, 306 82 Z" fill="url(#hatTopGrad)"/>
+    <ellipse cx="284" cy="84" rx="38" ry="8" fill="url(#hatBrimGrad)"/>
+  </g>
+
+  <!-- Desk Legs -->
+  <rect x="114" y="214" width="14" height="106" rx="6" fill="url(#deskLegGrad)"/>
+  <rect x="444" y="214" width="14" height="106" rx="6" fill="url(#deskLegGrad)"/>
+  <!-- Desk Back Modesty Panel -->
+  <rect x="128" y="214" width="316" height="18" fill="#312E81" opacity="0.45"/>
+
+  <!-- Desk Top Surface -->
+  <rect x="92" y="198" width="388" height="20" rx="10" fill="url(#deskTopGrad)"/>
+  <!-- Top Edge Highlight -->
+  <rect x="98" y="200" width="376" height="4" rx="2" fill="#C7D2FE" opacity="0.6"/>
+
+  <!-- Monitor (Left Side of Desk) -->
+  <g transform="translate(114 96)">
+    <!-- Stand -->
+    <rect x="44" y="80" width="16" height="22" rx="4" fill="#94A3B8"/>
+    <rect x="30" y="96" width="44" height="7" rx="3.5" fill="#CBD5E1"/>
+    <!-- Monitor Casing -->
+    <rect x="0" y="0" width="104" height="82" rx="12" fill="url(#monitorBodyGrad)"/>
+    <!-- Screen -->
+    <rect x="6" y="6" width="92" height="66" rx="8" fill="url(#monitorScreenGrad)"/>
+    <!-- Cute Sketch Elements inside Monitor -->
+    <rect x="14" y="14" width="34" height="24" rx="5" fill="#DDD6FE"/>
+    <circle cx="31" cy="26" r="7" fill="#7C3AED"/>
+    <rect x="54" y="14" width="36" height="8" rx="4" fill="#CBD5E1"/>
+    <rect x="54" y="26" width="26" height="8" rx="4" fill="#CBD5E1"/>
+    <rect x="14" y="46" width="76" height="16" rx="5" fill="#FEF3C7"/>
+    <!-- Sticky Note -->
+    <rect x="86" y="22" width="18" height="20" rx="3" transform="rotate(6 86 22)" fill="#FDE047"/>
+  </g>
+
+  <!-- Purple/Rose Laptop & Stand (Right Side of Desk) -->
+  <g transform="translate(342 126)">
+    <!-- Laptop Screen -->
+    <path d="M12 0 L78 0 C82 0 85 3 85 7 L80 54 C79 58 76 60 72 60 L18 60 C14 60 11 58 10 54 L5 7 C5 3 8 0 12 0 Z" fill="url(#laptopLidGrad)"/>
+    <!-- Cute Paw / Palette Sticker -->
+    <circle cx="45" cy="30" r="10" fill="#FFFFFF" opacity="0.9"/>
+    <circle cx="45" cy="30" r="4" fill="#F43F5E"/>
+    <!-- Laptop Base & Stand -->
+    <rect x="8" y="60" width="74" height="7" rx="3.5" fill="#E2E8F0"/>
+    <path d="M22 67 L18 72 M68 67 L72 72" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Pencil Cup on Desk -->
+  <g transform="translate(432 162)">
+    <rect x="4" y="0" width="5" height="18" rx="2.5" transform="rotate(-10 4 0)" fill="#FBBF24"/>
+    <rect x="12" y="-3" width="5" height="20" rx="2.5" transform="rotate(8 12 -3)" fill="#38BDF8"/>
+    <rect x="0" y="12" width="22" height="24" rx="6" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Floating Motion Lines & Sparkles (Matching Reference Vibe) -->
+  <path d="M138 66 L132 52 M154 62 L154 46 M170 66 L176 52" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+  <path d="M430 74 L434 84 L444 88 L434 92 L430 102 L426 92 L416 88 L426 84 Z" fill="#FDE047"/>
+  <circle cx="348" cy="64" r="5" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="468" cy="118" r="4" fill="#FDE047" opacity="0.85"/>
+</svg>

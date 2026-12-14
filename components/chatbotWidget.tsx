@@ -139,7 +139,7 @@ export default function ChatbotWidget() {
           className="mb-3 w-[calc(100vw-2rem)] sm:w-[380px] h-[500px] max-h-[75vh] bg-white rounded-3xl shadow-[0_20px_60px_rgba(91,61,245,0.22)] border border-indigo-100 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200"
         >
           {/* Header */}
-          <div className="bg-gradient-to-r from-[#5B3DF5] to-[#7C5CFF] px-4 py-3.5 text-white flex items-center justify-between shrink-0">
+          <div className="bg-gradient-to-r from-[#6C47FF] to-[#8668FF] px-4 py-3.5 text-white flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-lg shadow-inner">
                 🎨
@@ -193,8 +193,8 @@ export default function ChatbotWidget() {
                     <div
                       className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed shadow-sm ${
                         isUser
-                          ? "bg-[#5B3DF5] text-white rounded-br-sm"
-                          : "bg-white text-slate-700 border border-indigo-50 rounded-bl-sm"
+                          ? "bg-[#6C47FF] text-white rounded-br-sm"
+                          : "bg-white text-slate-700 border border-purple-50 rounded-bl-sm"
                       }`}
                     >
                       {renderFormattedText(msg.content)}
@@ -210,7 +210,7 @@ export default function ChatbotWidget() {
                           type="button"
                           disabled={isLoading}
                           onClick={() => sendMessage(suggestion)}
-                          className="text-[11px] font-semibold text-[#5B3DF5] bg-[#F3EFFF] hover:bg-[#E7E0FF] border border-indigo-200/70 px-2.5 py-1 rounded-full transition-colors cursor-pointer disabled:opacity-50"
+                          className="text-[11px] font-semibold text-[#6C47FF] bg-[#F2EEFF] hover:bg-[#E6DFFF] border border-purple-200/70 px-2.5 py-1 rounded-full transition-colors cursor-pointer disabled:opacity-50"
                         >
                           {suggestion}
                         </button>
@@ -250,7 +250,7 @@ export default function ChatbotWidget() {
               type="submit"
               disabled={!input.trim() || isLoading}
               aria-label="Kirim pesan"
-              className="w-9 h-9 rounded-full bg-[#5B3DF5] hover:bg-[#4B2FE0] disabled:bg-slate-300 text-white flex items-center justify-center transition-colors shadow-sm shrink-0 cursor-pointer disabled:cursor-not-allowed"
+              className="w-9 h-9 rounded-full bg-[#6C47FF] hover:bg-[#5734E8] disabled:bg-slate-300 text-white flex items-center justify-center transition-colors shadow-sm shrink-0 cursor-pointer disabled:cursor-not-allowed"
             >
               <svg className="w-4 h-4 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
@@ -265,7 +265,7 @@ export default function ChatbotWidget() {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? "Tutup chatbot" : "Buka chatbot Sketchoo"}
-        className="group flex items-center gap-2.5 bg-[#5B3DF5] hover:bg-[#4C2FE2] text-white px-4 py-3 rounded-full shadow-[0_10px_30px_rgba(91,61,245,0.4)] hover:shadow-[0_14px_34px_rgba(91,61,245,0.5)] transition-all hover:scale-105 active:scale-95 cursor-pointer"
+        className="group flex items-center gap-2.5 bg-[#6C47FF] hover:bg-[#5734E8] text-white px-4 py-3 rounded-full shadow-[0_10px_30px_rgba(108,71,255,0.38)] hover:shadow-[0_14px_34px_rgba(108,71,255,0.48)] transition-all hover:scale-105 active:scale-95 cursor-pointer"
       >
         {isOpen ? (
           <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.3}>

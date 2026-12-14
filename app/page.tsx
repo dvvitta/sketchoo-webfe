@@ -1,20 +1,22 @@
 import Navbar from "@/components/navbar";
 import HeroSection from "@/components/heroSection";
 import FeatureCards from "@/components/featureCards";
-import HowToPlay from "@/components/howToPlay";
+import ExploreSection from "@/components/exploreSection";
 import AboutSection from "@/components/aboutSection";
-import CtaBanner from "@/components/ctaBanner";
+import TestimonialsSection from "@/components/testimonialsSection";
+import FaqSection from "@/components/faqSection";
 import Footer from "@/components/footer";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#FDFDFF] text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700">
+    <main className="min-h-screen bg-white text-[#181A2A] antialiased selection:bg-purple-100 selection:text-[#6C47FF]">
       <Navbar />
       <HeroSection />
       <FeatureCards />
-      <HowToPlay />
+      <ExploreSection />
       <AboutSection />
-      <CtaBanner />
+      <TestimonialsSection />
+      <FaqSection />
       <Footer />
     </main>
   );
