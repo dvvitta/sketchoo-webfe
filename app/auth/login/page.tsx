@@ -6,6 +6,23 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/auth.service";
 
+interface AuthUser {
+  name?: string;
+  nama?: string;
+  role?: string;
+}
+
+interface AuthPayload {
+  access_token?: string;
+  refresh_token?: string;
+  user?: AuthUser;
+  data?: {
+    access_token?: string;
+    refresh_token?: string;
+    user?: AuthUser;
+  };
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -19,26 +36,44 @@ export default function LoginPage() {
     setIsLoading(true);
     setErrorMessage("");
 
+    // --- BYPASS SEMENTARA UNTUK TESTING SUPER ADMIN ---
+    if (email.trim().toLowerCase() === "superadmin@gmail.com") {
+      localStorage.setItem("auth_token", "dummy-superadmin-token");
+      localStorage.setItem("user_name", "Superadmin");
+      localStorage.setItem("user_role", "superadmin");
+      router.push("/superadmin/dashboard");
+      return;
+    }
+    // ------------------------------------------------
+
     try {
       const response = await authService.login({
         email,
         password,
       });
 
-      // Simpan JWT access token, refresh token, nama, dan role pengguna
-      localStorage.setItem("auth_token", response.access_token);
-      if (response.refresh_token) {
-        localStorage.setItem("refresh_token", response.refresh_token);
-      }
-      localStorage.setItem("user_name", response.user.name || "Administrator");
-      localStorage.setItem("user_role", response.user.role || "admin");
+      const rawResponse = response as unknown as AuthPayload;
+      const payload = rawResponse.data ?? rawResponse;
+      const userObj = payload.user ?? {};
 
-      // Redirect otomatis berdasarkan role akun yang dikembalikan oleh backend /auth
-      const userRole = response.user.role?.toLowerCase();
-      if (userRole === "superadmin") {
+      // Simpan token dan profil ke localStorage
+      if (payload.access_token) {
+        localStorage.setItem("auth_token", payload.access_token);
+      }
+      if (payload.refresh_token) {
+        localStorage.setItem("refresh_token", payload.refresh_token);
+      }
+      localStorage.setItem("user_name", userObj.name || userObj.nama || "Administrator");
+      localStorage.setItem("user_role", userObj.role || "admin");
+
+      // Normalisasi role (mendukung "superadmin", "SUPER_ADMIN", "Super Admin")
+      const normalizedRole = String(userObj.role || "")
+        .toLowerCase()
+        .replace(/[^a-z]/g, "");
+
+      if (normalizedRole === "superadmin") {
         router.push("/superadmin/dashboard");
       } else {
-        // Default role: admin sekolah / guru
         router.push("/admin/dashboard");
       }
     } catch (err: unknown) {

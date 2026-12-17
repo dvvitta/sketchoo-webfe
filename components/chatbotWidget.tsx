@@ -1,6 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Plus_Jakarta_Sans } from "next/font/google";
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+});
 
 interface Message {
   id: string;
@@ -13,7 +19,7 @@ const INITIAL_MESSAGE: Message = {
   id: "welcome",
   role: "assistant",
   content:
-    "Hai! Aku **Sketchoo Bot** 🎨✨ Ada yang bisa aku bantu tentang cara main, fitur unggulan, dashboard guru, atau teknologi AI & dataset Sketchoo?",
+    "Halo! Ada yang ingin kamu tanyakan soal **SKETCHOO**—mulai dari cara main, fitur belajar, portal guru, sampai arsitektur & dataset chatbot?",
   suggestions: [
     "Apa itu Sketchoo?",
     "Fitur unggulannya apa?",
@@ -112,7 +118,7 @@ export default function ChatbotWidget() {
           id: `err-${nextIdRef.current}`,
           role: "assistant",
           content:
-            "Maaf, koneksi sedang bermasalah. Coba kirim pesan lagi ya! 🙏",
+            "Koneksi sedang bermasalah. Coba kirim ulang pertanyaanmu beberapa saat lagi.",
         },
       ]);
     } finally {
@@ -130,28 +136,41 @@ export default function ChatbotWidget() {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end font-sans">
+    <div
+      className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end ${jakarta.className}`}
+    >
       {/* Chat Window */}
       {isOpen && (
         <div
           role="dialog"
-          aria-label="Chatbot Asisten SKETCHOO"
-          className="mb-3 w-[calc(100vw-2rem)] sm:w-[380px] h-[500px] max-h-[75vh] bg-white rounded-3xl shadow-[0_20px_60px_rgba(91,61,245,0.22)] border border-indigo-100 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200"
+          aria-label="Asisten Panduan SKETCHOO"
+          className="mb-3 w-[calc(100vw-2rem)] sm:w-[380px] h-[500px] max-h-[75vh] bg-white rounded-3xl shadow-[0_20px_60px_rgba(91,61,245,0.2)] border border-purple-100 flex flex-col overflow-hidden"
         >
           {/* Header */}
-          <div className="bg-gradient-to-r from-[#6C47FF] to-[#8668FF] px-4 py-3.5 text-white flex items-center justify-between shrink-0">
+          <div className="bg-gradient-to-r from-[#6C47FF] to-[#7F5EFF] px-4 py-3.5 text-white flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-lg shadow-inner">
-                🎨
+              <div className="w-9 h-9 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                <svg
+                  className="w-4 h-4 text-white"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                  />
+                </svg>
               </div>
               <div>
-                <h3 className="font-extrabold text-sm leading-tight tracking-tight">
+                <h3 className="font-bold text-sm leading-tight tracking-tight">
                   Sketchoo Assistant
                 </h3>
-                <div className="flex items-center gap-1.5 text-[11px] text-indigo-100 font-medium">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>Online • Siap membantu</span>
-                </div>
+                <p className="text-[11px] text-purple-100/90 font-medium mt-0.5">
+                  Panduan fitur, kelas &amp; sistem AI
+                </p>
               </div>
             </div>
 
@@ -163,8 +182,18 @@ export default function ChatbotWidget() {
                 aria-label="Mulai ulang percakapan"
                 className="p-1.5 rounded-full hover:bg-white/15 transition-colors text-white/90 hover:text-white cursor-pointer"
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
                 </svg>
               </button>
               <button
@@ -174,29 +203,81 @@ export default function ChatbotWidget() {
                 aria-label="Tutup chat"
                 className="p-1.5 rounded-full hover:bg-white/15 transition-colors text-white/90 hover:text-white cursor-pointer"
               >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </button>
             </div>
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8F7FE]">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#F8F7FE]">
             {messages.map((msg) => {
               const isUser = msg.role === "user";
+              const isWelcome = msg.id === "welcome";
+              const isError = msg.id.startsWith("err-");
+
               return (
                 <div key={msg.id} className="space-y-2">
                   <div
                     className={`flex ${isUser ? "justify-end" : "justify-start"}`}
                   >
                     <div
-                      className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed shadow-sm ${
+                      className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed shadow-2xs ${
                         isUser
-                          ? "bg-[#6C47FF] text-white rounded-br-sm"
-                          : "bg-white text-slate-700 border border-purple-50 rounded-bl-sm"
+                          ? "bg-[#6C47FF] text-white rounded-br-xs"
+                          : "bg-white text-slate-700 border border-purple-100/80 rounded-bl-xs"
                       }`}
                     >
+                      {!isUser && (isWelcome || isError) && (
+                        <div className="mb-1.5 flex items-center gap-1.5">
+                          {isWelcome ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6C47FF] bg-[#F3EFFE] px-2 py-0.5 rounded-full">
+                              <svg
+                                className="w-3.5 h-3.5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                strokeWidth={2.2}
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                                />
+                              </svg>
+                              <span>Sketchoo</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/70 px-2 py-0.5 rounded-full">
+                              <svg
+                                className="w-3.5 h-3.5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                strokeWidth={2.2}
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                                />
+                              </svg>
+                              <span>Gangguan Koneksi</span>
+                            </span>
+                          )}
+                        </div>
+                      )}
                       {renderFormattedText(msg.content)}
                     </div>
                   </div>
@@ -223,10 +304,10 @@ export default function ChatbotWidget() {
 
             {isLoading && (
               <div className="flex justify-start">
-                <div className="bg-white border border-indigo-50 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#5B3DF5]/60 animate-bounce [animation-delay:-0.3s]" />
-                  <span className="w-2 h-2 rounded-full bg-[#5B3DF5]/60 animate-bounce [animation-delay:-0.15s]" />
-                  <span className="w-2 h-2 rounded-full bg-[#5B3DF5]/60 animate-bounce" />
+                <div className="bg-white border border-purple-100/80 rounded-2xl rounded-bl-xs px-4 py-3 shadow-2xs flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#6C47FF]/60 animate-bounce [animation-delay:-0.3s]" />
+                  <span className="w-2 h-2 rounded-full bg-[#6C47FF]/60 animate-bounce [animation-delay:-0.15s]" />
+                  <span className="w-2 h-2 rounded-full bg-[#6C47FF]/60 animate-bounce" />
                 </div>
               </div>
             )}
@@ -236,7 +317,7 @@ export default function ChatbotWidget() {
           {/* Input Form */}
           <form
             onSubmit={handleSubmit}
-            className="p-3 bg-white border-t border-indigo-100 flex items-center gap-2 shrink-0"
+            className="p-3 bg-white border-t border-purple-100 flex items-center gap-2 shrink-0"
           >
             <input
               type="text"
@@ -244,16 +325,26 @@ export default function ChatbotWidget() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Tanya seputar SKETCHOO..."
               disabled={isLoading}
-              className="flex-1 text-xs sm:text-sm bg-[#F6F4FD] text-slate-800 placeholder:text-slate-400 rounded-full px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#5B3DF5]/40 border border-transparent focus:border-[#5B3DF5]/30"
+              className="flex-1 min-w-0 text-xs sm:text-sm bg-[#F6F4FD] text-[#181A2A] placeholder:text-slate-400 rounded-full px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#6C47FF]/35 border border-transparent focus:border-[#6C47FF]/30"
             />
             <button
               type="submit"
               disabled={!input.trim() || isLoading}
               aria-label="Kirim pesan"
-              className="w-9 h-9 rounded-full bg-[#6C47FF] hover:bg-[#5734E8] disabled:bg-slate-300 text-white flex items-center justify-center transition-colors shadow-sm shrink-0 cursor-pointer disabled:cursor-not-allowed"
+              className="w-9 h-9 rounded-full bg-[#6C47FF] hover:bg-[#5734E8] disabled:bg-slate-300 text-white flex items-center justify-center transition-colors shadow-2xs shrink-0 cursor-pointer disabled:cursor-not-allowed"
             >
-              <svg className="w-4 h-4 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              <svg
+                className="w-4 h-4 translate-x-0.5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2.3}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                />
               </svg>
             </button>
           </form>
@@ -268,13 +359,33 @@ export default function ChatbotWidget() {
         className="group flex items-center gap-2.5 bg-[#6C47FF] hover:bg-[#5734E8] text-white px-4 py-3 rounded-full shadow-[0_10px_30px_rgba(108,71,255,0.38)] hover:shadow-[0_14px_34px_rgba(108,71,255,0.48)] transition-all hover:scale-105 active:scale-95 cursor-pointer"
       >
         {isOpen ? (
-          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.3}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+          <svg
+            className="w-6 h-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2.3}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M6 18L18 6M6 6l12 12"
+            />
           </svg>
         ) : (
           <>
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+              />
             </svg>
             <span className="text-xs sm:text-sm font-bold tracking-tight pr-0.5">
               Tanya Sketchoo

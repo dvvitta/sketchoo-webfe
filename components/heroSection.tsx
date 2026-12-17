@@ -1,16 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import AnimatedStat from "@/components/animatedStat";
 import HeroShowcase from "@/components/heroShowcase";
 import ScrollParallax from "@/components/scrollParallax";
-import ScrollReveal from "@/components/scrollReveal";
-
-const STATS = [
-  { target: 10, suffix: "", label: "Objek Sketsa", sub: "Dikenali AI" },
-  { target: 3, suffix: "", label: "Mode Belajar", sub: "Interaktif" },
-  { target: 92, suffix: "%", label: "Akurasi Model", sub: "QuickDraw CNN" },
-  { staticText: "Gratis", label: "Google Play", sub: "Ramah Anak" },
-];
 
 export default function HeroSection() {
   return (
@@ -18,7 +9,7 @@ export default function HeroSection() {
       id="beranda"
       className="w-full bg-[radial-gradient(ellipse_at_top_left,_#EFEAFE_0%,_#F8F6FF_45%,_#FFFFFF_100%)] overflow-hidden"
     >
-      <div className="max-w-[1040px] mx-auto px-5 sm:px-8 pt-7 sm:pt-10 pb-10 sm:pb-12">
+      <div className="max-w-[1040px] mx-auto px-5 sm:px-8 pt-7 sm:pt-10 pb-12 sm:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
           {/* Left: Bold 3-Line Headline + Animated Brush Underline */}
           <div className="lg:col-span-7 space-y-5 text-left relative animate-fade-up">
@@ -162,35 +153,6 @@ export default function HeroSection() {
                 <HeroShowcase />
               </ScrollParallax>
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Full-Width SKETCHOO Purple Highlights Bar */}
-      <div className="w-full bg-[#6C47FF] text-white">
-        <div className="max-w-[1040px] mx-auto px-5 sm:px-8 py-6 sm:py-7">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x lg:divide-white/25">
-            {STATS.map((item, idx) => (
-              <ScrollReveal key={item.label} delayMs={idx * 90}>
-                <div className="flex items-center gap-3.5 lg:px-8 first:lg:pl-0 last:lg:pr-0">
-                  <span className="text-3xl sm:text-4xl font-extrabold tracking-tight shrink-0">
-                    <AnimatedStat
-                      target={item.target}
-                      suffix={item.suffix}
-                      staticText={item.staticText}
-                    />
-                  </span>
-                  <div className="leading-tight">
-                    <p className="text-xs sm:text-sm font-bold text-white">
-                      {item.label}
-                    </p>
-                    <p className="text-[11px] sm:text-xs text-purple-100/90 mt-0.5">
-                      {item.sub}
-                    </p>
-                  </div>
-                </div>
-              </ScrollReveal>
-            ))}
           </div>
         </div>
       </div>
