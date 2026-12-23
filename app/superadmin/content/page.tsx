@@ -15,66 +15,8 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["500", "600", "700", "800"],
 });
 
-const defaultContents: ContentRowItem[] = [
-  {
-    id: "CNT-001",
-    title: "Petualangan di Hutan Ajaib",
-    description: "Ayo jelajahi hutan bersama Gajah Lila...",
-    category: "Cerita",
-    level: "TK A",
-    uploadedAt: "28 Apr 2025",
-    status: "Aktif",
-    thumbnailBg: "from-[#E0F2FE] to-[#FCE7F3]",
-    thumbnailAccent: "bg-indigo-200 text-indigo-800",
-  },
-  {
-    id: "CNT-002",
-    title: "Mengenal Warna",
-    description: "Belajar warna dengan cara yang menyenangkan...",
-    category: "Gambar",
-    level: "TK B",
-    uploadedAt: "27 Apr 2025",
-    status: "Aktif",
-    thumbnailBg: "from-[#FEF3C7] to-[#E0F2FE]",
-    thumbnailAccent: "bg-amber-200 text-amber-900",
-  },
-  {
-    id: "CNT-003",
-    title: "Kisah Rani dan Kucingnya",
-    description: "Sebuah cerita tentang persahabatan...",
-    category: "Cerita",
-    level: "TK C",
-    uploadedAt: "26 Apr 2025",
-    status: "Aktif",
-    thumbnailBg: "from-[#FCE7F3] to-[#EDE9FE]",
-    thumbnailAccent: "bg-rose-200 text-rose-800",
-  },
-  {
-    id: "CNT-004",
-    title: "Mengenal Angka 1-10",
-    description: "Video pembelajaran angka dengan lagu...",
-    category: "Video",
-    level: "TK A",
-    uploadedAt: "25 Apr 2025",
-    status: "Aktif",
-    thumbnailBg: "from-[#DBEAFE] to-[#E0E7FF]",
-    thumbnailAccent: "bg-blue-200 text-blue-800",
-  },
-  {
-    id: "CNT-005",
-    title: "Lagu Semangat Belajar",
-    description: "Yuk bernyanyi bersama Gajah Lila!",
-    category: "Audio",
-    level: "TK B",
-    uploadedAt: "24 Apr 2025",
-    status: "Nonaktif",
-    thumbnailBg: "from-[#F3E8FF] to-[#E0F2FE]",
-    thumbnailAccent: "bg-purple-200 text-purple-800",
-  },
-];
-
 export default function SuperAdminContentPage() {
-  const [contents, setContents] = useState<ContentRowItem[]>(defaultContents);
+  const [contents, setContents] = useState<ContentRowItem[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -148,7 +90,12 @@ export default function SuperAdminContentPage() {
           </div>
 
           {/* 4 Kartu Statistik Konten */}
-          <ContentStatCards />
+          <ContentStatCards
+            totalContent={contents.length}
+            totalImages={contents.filter((c) => c.category === "Gambar").length}
+            totalStories={contents.filter((c) => c.category === "Cerita").length}
+            totalVideos={contents.filter((c) => c.category === "Video").length}
+          />
 
           {/* Filter Tab, Pencarian & Tabel Konten */}
           <ContentTable

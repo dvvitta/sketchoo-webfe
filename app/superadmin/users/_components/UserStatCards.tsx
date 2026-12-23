@@ -7,13 +7,23 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["500", "600", "700", "800"],
 });
 
-export default function UserStatCards() {
+export default function UserStatCards({
+  totalStudents = 0,
+  totalTeachers = 0,
+  totalSuperadmins = 0,
+  totalUsers = 0,
+}: {
+  totalStudents?: number;
+  totalTeachers?: number;
+  totalSuperadmins?: number;
+  totalUsers?: number;
+}) {
   const stats = [
     {
       id: "students",
       label: "Total Siswa",
-      value: "12.530",
-      growth: "+12%",
+      value: String(totalStudents),
+      growth: "Aktif",
       bgGradient: "from-[#EDE9FE] to-[#F3E8FF]",
       borderColor: "border-[#DDD6FE]/70",
       avatarBg: "bg-[#FBCFE8]",
@@ -26,8 +36,8 @@ export default function UserStatCards() {
     {
       id: "teachers",
       label: "Total Guru",
-      value: "350",
-      growth: "+8%",
+      value: String(totalTeachers),
+      growth: "Aktif",
       bgGradient: "from-[#DCFCE7] to-[#CCFBF1]",
       borderColor: "border-[#A7F3D0]/70",
       avatarBg: "bg-[#FED7AA]",
@@ -40,8 +50,8 @@ export default function UserStatCards() {
     {
       id: "superadmins",
       label: "Total Superadmin",
-      value: "3",
-      growth: "+0%",
+      value: String(totalSuperadmins),
+      growth: "Aktif",
       bgGradient: "from-[#FEF9C3] to-[#FEF3C7]",
       borderColor: "border-[#FDE68A]/70",
       avatarBg: "bg-[#FDE047]/50",
@@ -54,8 +64,8 @@ export default function UserStatCards() {
     {
       id: "all-users",
       label: "Total Pengguna",
-      value: "12.883",
-      growth: "+11%",
+      value: String(totalUsers),
+      growth: "Live",
       bgGradient: "from-[#E0F2FE] to-[#DBEAFE]",
       borderColor: "border-[#BFDBFE]/70",
       avatarBg: "bg-[#93C5FD]/50",

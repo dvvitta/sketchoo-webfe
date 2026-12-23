@@ -1,87 +1,122 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import SuperAdminSidebar from "../dashboard/_components/SuperAdminSidebar";
 import SuperAdminHeader from "../dashboard/_components/SuperAdminHeader";
 import UserStatCards from "./_components/UserStatCards";
 import UserTable, { UserRowItem } from "./_components/UserTable";
+import {
+  AdminMembershipItem,
+  SchoolItem,
+  superadminService,
+} from "@/services/superadmin.service";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
 });
 
-const defaultUsers: UserRowItem[] = [
-  {
-    id: "USR-001",
-    name: "Andi Pratama",
-    email: "andi.pratama@email.com",
-    role: "Siswa",
-    classroom: "TK A",
-    status: "Aktif",
-    registeredAt: "28 Apr 2025",
-    avatarBg: "bg-amber-100",
-    avatarText: "text-amber-800",
-  },
-  {
-    id: "USR-002",
-    name: "Siti Aisyah",
-    email: "siti.aisyah@email.com",
-    role: "Siswa",
-    classroom: "TK B",
-    status: "Aktif",
-    registeredAt: "27 Apr 2025",
-    avatarBg: "bg-rose-100",
-    avatarText: "text-rose-800",
-  },
-  {
-    id: "USR-003",
-    name: "Budi Santoso",
-    email: "budi.santoso@email.com",
+function mapAdminToRow(
+  item: AdminMembershipItem,
+  schoolMap: Map<string, string>
+): UserRowItem {
+  return {
+    id: item.id,
+    name: item.name || item.email || "Admin Sekolah",
+    email: item.email || "-",
     role: "Guru",
-    classroom: "TK A",
-    status: "Aktif",
-    registeredAt: "26 Apr 2025",
-    avatarBg: "bg-teal-100",
-    avatarText: "text-teal-800",
-  },
-  {
-    id: "USR-004",
-    name: "Dewi Lestari",
-    email: "dewi.lestari@email.com",
-    role: "Guru",
-    classroom: "TK B",
-    status: "Aktif",
-    registeredAt: "25 Apr 2025",
-    avatarBg: "bg-purple-100",
-    avatarText: "text-purple-800",
-  },
-  {
-    id: "USR-005",
-    name: "Raka Setiawan",
-    email: "raka.setiawan@email.com",
-    role: "Siswa",
-    classroom: "TK C",
-    status: "Aktif",
-    registeredAt: "24 Apr 2025",
-    avatarBg: "bg-sky-100",
-    avatarText: "text-sky-800",
-  },
-];
+    classroom: schoolMap.get(item.school_id) || "Sekolah",
+    status: item.is_active ? "Aktif" : "Nonaktif",
+    registeredAt: new Date(item.created_at).toLocaleDateString("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }),
+    avatarBg: item.membership_role === "admin" ? "bg-indigo-100" : "bg-teal-100",
+    avatarText:
+      item.membership_role === "admin" ? "text-indigo-800" : "text-teal-800",
+  };
+}
 
 export default function SuperAdminUsersPage() {
-  const [users, setUsers] = useState<UserRowItem[]>(defaultUsers);
+  const router = useRouter();
+  const [users, setUsers] = useState<UserRowItem[]>([]);
+  const [schools, setSchools] = useState<SchoolItem[]>([]);
+  const [isRemote, setIsRemote] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [newRole, setNewRole] = useState<"Guru" | "Siswa">("Guru");
   const [newClass, setNewClass] = useState("TK A");
+  const [selectedSchoolId, setSelectedSchoolId] = useState("");
+  const [membershipRole, setMembershipRole] = useState<"admin" | "teacher">(
+    "teacher"
+  );
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleAddUser = (e: React.FormEvent) => {
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const token =
+        typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
+      if (!token) {
+        router.replace("/auth/login");
+        return;
+      }
+
+      try {
+        const [adminsRes, schoolsRes] = await Promise.all([
+          superadminService.getAdmins({ limit: 100 }),
+          superadminService.getSchools({ limit: 100 }),
+        ]);
+        if (!active) return;
+        const schoolList = schoolsRes.items ?? [];
+        const schoolMap = new Map(schoolList.map((s) => [s.id, s.name]));
+        setSchools(schoolList);
+        if (schoolList.length > 0) setSelectedSchoolId(schoolList[0].id);
+        setUsers((adminsRes.items ?? []).map((a) => mapAdminToRow(a, schoolMap)));
+        setIsRemote(true);
+      } catch (err) {
+        console.error("Gagal memuat daftar admin superadmin:", err);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
+  const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName.trim() || !newEmail.trim()) return;
+    if (!newEmail.trim()) return;
 
+    if (isRemote && selectedSchoolId) {
+      setIsSubmitting(true);
+      setSubmitError(null);
+      try {
+        const createdItem = await superadminService.createAdmin({
+          email: newEmail.trim(),
+          school_id: selectedSchoolId,
+          membership_role: membershipRole,
+        });
+        const schoolMap = new Map(schools.map((s) => [s.id, s.name]));
+        setUsers((prev) => [mapAdminToRow(createdItem, schoolMap), ...prev]);
+        setNewName("");
+        setNewEmail("");
+        setIsModalOpen(false);
+      } catch (err: unknown) {
+        setSubmitError(
+          err instanceof Error ? err.message : "Gagal menambahkan admin sekolah."
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
+    if (!newName.trim()) return;
     const created: UserRowItem = {
       id: `USR-00${users.length + 1}`,
       name: newName.trim(),
@@ -100,7 +135,15 @@ export default function SuperAdminUsersPage() {
     setIsModalOpen(false);
   };
 
-  const handleDeleteUser = (id: string) => {
+  const handleDeleteUser = async (id: string) => {
+    if (isRemote) {
+      try {
+        await superadminService.updateAdmin(id, { is_active: false });
+      } catch (err) {
+        console.error("Gagal menonaktifkan admin:", err);
+        return;
+      }
+    }
     setUsers((prev) => prev.filter((u) => u.id !== id));
   };
 
@@ -144,7 +187,11 @@ export default function SuperAdminUsersPage() {
           </div>
 
           {/* 4 Kartu Ringkasan User */}
-          <UserStatCards />
+          <UserStatCards
+            totalTeachers={users.filter((u) => u.role === "Guru").length}
+            totalStudents={users.filter((u) => u.role === "Siswa").length}
+            totalUsers={users.length}
+          />
 
           {/* Tabel & Filter Pengguna */}
           <UserTable users={users} onDeleteUser={handleDeleteUser} />
@@ -169,19 +216,27 @@ export default function SuperAdminUsersPage() {
             </div>
 
             <form onSubmit={handleAddUser} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1.5">
-                  Nama Lengkap
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="Contoh: Bu Siti Rahma"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
-                />
-              </div>
+              {submitError && (
+                <p className="text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl">
+                  {submitError}
+                </p>
+              )}
+
+              {!isRemote && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 mb-1.5">
+                    Nama Lengkap
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="Contoh: Bu Siti Rahma"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
+                  />
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-bold text-slate-600 mb-1.5">
@@ -197,38 +252,75 @@ export default function SuperAdminUsersPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1.5">
-                    Peran Akun
-                  </label>
-                  <select
-                    value={newRole}
-                    onChange={(e) =>
-                      setNewRole(e.target.value as "Guru" | "Siswa")
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
-                  >
-                    <option value="Guru">Guru (Admin)</option>
-                    <option value="Siswa">Siswa</option>
-                  </select>
-                </div>
+              {isRemote ? (
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1.5">
+                      Peran
+                    </label>
+                    <select
+                      value={membershipRole}
+                      onChange={(e) =>
+                        setMembershipRole(e.target.value as "admin" | "teacher")
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
+                    >
+                      <option value="teacher">Guru (Teacher)</option>
+                      <option value="admin">Admin Sekolah</option>
+                    </select>
+                  </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1.5">
-                    Kelas
-                  </label>
-                  <select
-                    value={newClass}
-                    onChange={(e) => setNewClass(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
-                  >
-                    <option value="TK A">TK A</option>
-                    <option value="TK B">TK B</option>
-                    <option value="TK C">TK C</option>
-                  </select>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1.5">
+                      Sekolah
+                    </label>
+                    <select
+                      value={selectedSchoolId}
+                      onChange={(e) => setSelectedSchoolId(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
+                    >
+                      {schools.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1.5">
+                      Peran Akun
+                    </label>
+                    <select
+                      value={newRole}
+                      onChange={(e) =>
+                        setNewRole(e.target.value as "Guru" | "Siswa")
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
+                    >
+                      <option value="Guru">Guru (Admin)</option>
+                      <option value="Siswa">Siswa</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1.5">
+                      Kelas
+                    </label>
+                    <select
+                      value={newClass}
+                      onChange={(e) => setNewClass(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
+                    >
+                      <option value="TK A">TK A</option>
+                      <option value="TK B">TK B</option>
+                      <option value="TK C">TK C</option>
+                    </select>
+                  </div>
+                </div>
+              )}
 
               <div className="flex items-center justify-end gap-2.5 pt-3">
                 <button
@@ -240,9 +332,10 @@ export default function SuperAdminUsersPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#6B4DF6] hover:bg-[#5A38F5] text-white text-xs font-bold shadow-sm cursor-pointer"
+                  disabled={isSubmitting}
+                  className="px-5 py-2.5 rounded-xl bg-[#6B4DF6] hover:bg-[#5A38F5] disabled:opacity-60 text-white text-xs font-bold shadow-sm cursor-pointer"
                 >
-                  Simpan User
+                  {isSubmitting ? "Menyimpan..." : "Simpan User"}
                 </button>
               </div>
             </form>

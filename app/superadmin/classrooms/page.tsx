@@ -1,102 +1,111 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import SuperAdminSidebar from "../dashboard/_components/SuperAdminSidebar";
 import SuperAdminHeader from "../dashboard/_components/SuperAdminHeader";
 import ClassroomStatCards from "./_components/ClassroomStatCards";
 import ClassroomTable, { ClassroomRowItem } from "./_components/ClassroomTable";
+import { SchoolItem, superadminService } from "@/services/superadmin.service";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
 });
 
-const defaultClassrooms: ClassroomRowItem[] = [
-  {
-    id: "CLS-001",
-    codeBadge: "A",
+function mapSchoolToRow(item: SchoolItem): ClassroomRowItem {
+  return {
+    id: item.id,
+    codeBadge: item.name.charAt(0).toUpperCase() || "S",
     badgeBg: "bg-[#E0E7FF]",
     badgeText: "text-[#4F46E5]",
-    name: "Kelompok A",
-    school: "TK Harapan Bangsa",
-    level: "TK A",
-    studentCount: 32,
-    homeroomTeacher: "Siti Aisyah",
-    teacherBg: "bg-rose-100",
-    teacherText: "text-rose-800",
-    status: "Aktif",
-  },
-  {
-    id: "CLS-002",
-    codeBadge: "B",
-    badgeBg: "bg-[#F3E8FF]",
-    badgeText: "text-[#9333EA]",
-    name: "Kelompok B",
-    school: "TK Harapan Bangsa",
-    level: "TK B",
-    studentCount: 30,
-    homeroomTeacher: "Budi Santoso",
-    teacherBg: "bg-teal-100",
-    teacherText: "text-teal-800",
-    status: "Aktif",
-  },
-  {
-    id: "CLS-003",
-    codeBadge: "C",
-    badgeBg: "bg-[#FCE7F3]",
-    badgeText: "text-[#DB2777]",
-    name: "Kelompok C",
-    school: "TK Ceria Anak",
-    level: "TK A",
-    studentCount: 28,
-    homeroomTeacher: "Dewi Lestari",
-    teacherBg: "bg-purple-100",
-    teacherText: "text-purple-800",
-    status: "Aktif",
-  },
-  {
-    id: "CLS-004",
-    codeBadge: "D",
-    badgeBg: "bg-[#DCFCE7]",
-    badgeText: "text-[#16A34A]",
-    name: "Kelompok D",
-    school: "TK Ceria Anak",
-    level: "TK B",
-    studentCount: 26,
-    homeroomTeacher: "Raka Setiawan",
-    teacherBg: "bg-sky-100",
-    teacherText: "text-sky-800",
-    status: "Aktif",
-  },
-  {
-    id: "CLS-005",
-    codeBadge: "E",
-    badgeBg: "bg-[#FEF3C7]",
-    badgeText: "text-[#D97706]",
-    name: "Kelompok E",
-    school: "SD Pelangi",
-    level: "Kelas 1",
-    studentCount: 24,
-    homeroomTeacher: "Nadia Putri",
-    teacherBg: "bg-amber-100",
-    teacherText: "text-amber-800",
-    status: "Nonaktif",
-  },
-];
+    name: item.name,
+    school: item.code.toUpperCase(),
+    level: "Sekolah",
+    studentCount: 0,
+    homeroomTeacher: "Admin Sekolah",
+    teacherBg: "bg-indigo-100",
+    teacherText: "text-indigo-800",
+    status: item.is_active ? "Aktif" : "Nonaktif",
+  };
+}
 
 export default function SuperAdminClassroomsPage() {
+  const router = useRouter();
   const [classrooms, setClassrooms] =
-    useState<ClassroomRowItem[]>(defaultClassrooms);
+    useState<ClassroomRowItem[]>([]);
+  const [isRemote, setIsRemote] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [name, setName] = useState("");
   const [school, setSchool] = useState("TK Harapan Bangsa");
+  const [schoolCode, setSchoolCode] = useState("");
   const [level, setLevel] = useState("TK A");
   const [homeroomTeacher, setHomeroomTeacher] = useState("");
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleAddClassroom = (e: React.FormEvent) => {
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const token =
+        typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
+      if (!token) {
+        router.replace("/auth/login");
+        return;
+      }
+
+      try {
+        const res = await superadminService.getSchools({ limit: 100 });
+        if (!active) return;
+        setClassrooms((res.items ?? []).map(mapSchoolToRow));
+        setIsRemote(true);
+      } catch (err) {
+        console.error("Gagal memuat daftar sekolah superadmin:", err);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
+  const handleAddClassroom = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !homeroomTeacher.trim()) return;
+    if (!name.trim()) return;
+
+    if (isRemote) {
+      const cleanCode =
+        schoolCode
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9-]/g, "") ||
+        name
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .slice(0, 24);
+      setIsSubmitting(true);
+      setSubmitError(null);
+      try {
+        const created = await superadminService.createSchool({
+          name: name.trim(),
+          code: cleanCode,
+        });
+        setClassrooms((prev) => [mapSchoolToRow(created), ...prev]);
+        setName("");
+        setSchoolCode("");
+        setIsModalOpen(false);
+      } catch (err: unknown) {
+        setSubmitError(
+          err instanceof Error ? err.message : "Gagal menambahkan sekolah."
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
+    if (!homeroomTeacher.trim()) return;
 
     const letter = name.trim().charAt(name.trim().length - 1).toUpperCase() || "K";
     const created: ClassroomRowItem = {
@@ -120,7 +129,15 @@ export default function SuperAdminClassroomsPage() {
     setIsModalOpen(false);
   };
 
-  const handleDeleteClassroom = (id: string) => {
+  const handleDeleteClassroom = async (id: string) => {
+    if (isRemote) {
+      try {
+        await superadminService.updateSchool(id, { is_active: false });
+      } catch (err) {
+        console.error("Gagal menonaktifkan sekolah:", err);
+        return;
+      }
+    }
     setClassrooms((prev) => prev.filter((item) => item.id !== id));
   };
 
@@ -164,7 +181,10 @@ export default function SuperAdminClassroomsPage() {
           </div>
 
           {/* 4 Kartu Statistik Kelas */}
-          <ClassroomStatCards />
+          <ClassroomStatCards
+            totalClasses={classrooms.length}
+            totalSchools={classrooms.length}
+          />
 
           {/* Tabel & Filter Kelas */}
           <ClassroomTable
@@ -192,65 +212,89 @@ export default function SuperAdminClassroomsPage() {
             </div>
 
             <form onSubmit={handleAddClassroom} className="space-y-4">
+              {submitError && (
+                <p className="text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl">
+                  {submitError}
+                </p>
+              )}
+
               <div>
                 <label className="block text-xs font-bold text-slate-600 mb-1.5">
-                  Nama Kelas
+                  {isRemote ? "Nama Sekolah" : "Nama Kelas"}
                 </label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Contoh: Kelompok F"
+                  placeholder={isRemote ? "Contoh: TK Harapan Bangsa" : "Contoh: Kelompok F"}
                   className="w-full px-4 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1.5">
-                  Sekolah
-                </label>
-                <select
-                  value={school}
-                  onChange={(e) => setSchool(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
-                >
-                  <option value="TK Harapan Bangsa">TK Harapan Bangsa</option>
-                  <option value="TK Ceria Anak">TK Ceria Anak</option>
-                  <option value="SD Pelangi">SD Pelangi</option>
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
+              {isRemote ? (
                 <div>
                   <label className="block text-xs font-bold text-slate-600 mb-1.5">
-                    Tingkat
-                  </label>
-                  <select
-                    value={level}
-                    onChange={(e) => setLevel(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
-                  >
-                    <option value="TK A">TK A</option>
-                    <option value="TK B">TK B</option>
-                    <option value="Kelas 1">Kelas 1</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1.5">
-                    Wali Kelas
+                    Kode Sekolah (3-32 huruf kecil/angka/dash)
                   </label>
                   <input
                     type="text"
                     required
-                    value={homeroomTeacher}
-                    onChange={(e) => setHomeroomTeacher(e.target.value)}
-                    placeholder="Nama guru"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
+                    value={schoolCode}
+                    onChange={(e) => setSchoolCode(e.target.value)}
+                    placeholder="Contoh: tk-harapan"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
                   />
                 </div>
-              </div>
+              ) : (
+                <>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1.5">
+                      Sekolah
+                    </label>
+                    <select
+                      value={school}
+                      onChange={(e) => setSchool(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
+                    >
+                      <option value="TK Harapan Bangsa">TK Harapan Bangsa</option>
+                      <option value="TK Ceria Anak">TK Ceria Anak</option>
+                      <option value="SD Pelangi">SD Pelangi</option>
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1.5">
+                        Tingkat
+                      </label>
+                      <select
+                        value={level}
+                        onChange={(e) => setLevel(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
+                      >
+                        <option value="TK A">TK A</option>
+                        <option value="TK B">TK B</option>
+                        <option value="Kelas 1">Kelas 1</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1.5">
+                        Wali Kelas
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={homeroomTeacher}
+                        onChange={(e) => setHomeroomTeacher(e.target.value)}
+                        placeholder="Nama guru"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F7FE] border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#6B4DF6]"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
 
               <div className="flex items-center justify-end gap-2.5 pt-3">
                 <button
@@ -262,9 +306,10 @@ export default function SuperAdminClassroomsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#6B4DF6] hover:bg-[#5A38F5] text-white text-xs font-bold shadow-sm cursor-pointer"
+                  disabled={isSubmitting}
+                  className="px-5 py-2.5 rounded-xl bg-[#6B4DF6] hover:bg-[#5A38F5] disabled:opacity-60 text-white text-xs font-bold shadow-sm cursor-pointer"
                 >
-                  Simpan Kelas
+                  {isSubmitting ? "Menyimpan..." : isRemote ? "Simpan Sekolah" : "Simpan Kelas"}
                 </button>
               </div>
             </form>

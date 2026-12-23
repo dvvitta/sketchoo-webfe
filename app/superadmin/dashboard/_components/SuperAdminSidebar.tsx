@@ -82,7 +82,9 @@ export default function SuperAdminSidebar() {
 
   const handleLogout = () => {
     localStorage.removeItem("auth_token");
+    localStorage.removeItem("refresh_token");
     localStorage.removeItem("user_name");
+    localStorage.removeItem("user_role");
     router.push("/auth/login");
   };
 

@@ -7,13 +7,23 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["500", "600", "700", "800"],
 });
 
-export default function ContentStatCards() {
+export default function ContentStatCards({
+  totalContent = 0,
+  totalImages = 0,
+  totalStories = 0,
+  totalVideos = 0,
+}: {
+  totalContent?: number;
+  totalImages?: number;
+  totalStories?: number;
+  totalVideos?: number;
+}) {
   const stats = [
     {
       id: "total-content",
       label: "Total Konten",
-      value: "248",
-      growth: "+12%",
+      value: String(totalContent),
+      growth: "Aktif",
       bgGradient: "from-[#EDE9FE] to-[#F3E8FF]",
       borderColor: "border-[#DDD6FE]/70",
       iconBg: "bg-[#DDD6FE]/70",
@@ -26,8 +36,8 @@ export default function ContentStatCards() {
     {
       id: "images",
       label: "Gambar",
-      value: "120",
-      growth: "+15%",
+      value: String(totalImages),
+      growth: "Aktif",
       bgGradient: "from-[#DCFCE7] to-[#CCFBF1]",
       borderColor: "border-[#A7F3D0]/70",
       iconBg: "bg-[#A7F3D0]/60",
@@ -40,8 +50,8 @@ export default function ContentStatCards() {
     {
       id: "stories",
       label: "Cerita",
-      value: "68",
-      growth: "+8%",
+      value: String(totalStories),
+      growth: "Aktif",
       bgGradient: "from-[#FEF9C3] to-[#FEF3C7]",
       borderColor: "border-[#FDE68A]/70",
       iconBg: "bg-[#FDE68A]/60",
@@ -54,8 +64,8 @@ export default function ContentStatCards() {
     {
       id: "videos",
       label: "Video",
-      value: "42",
-      growth: "+20%",
+      value: String(totalVideos),
+      growth: "Aktif",
       bgGradient: "from-[#E0F2FE] to-[#DBEAFE]",
       borderColor: "border-[#BFDBFE]/70",
       iconBg: "bg-[#BFDBFE]/60",

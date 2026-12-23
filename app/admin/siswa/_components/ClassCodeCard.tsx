@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { QRCodeSVG } from "qrcode.react";
 import { siswaService, ClassroomItem } from "@/services/siswa.service";
@@ -10,38 +10,89 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["500", "600", "700", "800"],
 });
 
+function extractSixCharCode(res?: { code?: string; short_code?: string } | null): string {
+  if (res?.short_code) {
+    return res.short_code.trim().toUpperCase();
+  }
+  if (res?.code) {
+    return res.code.replace(/^SKC-/i, "").trim().toUpperCase();
+  }
+  return "";
+}
+
 export default function ClassCodeCard() {
+  const [classrooms, setClassrooms] = useState<ClassroomItem[]>([]);
   const [classroom, setClassroom] = useState<ClassroomItem | null>(null);
-  const [code, setCode] = useState("SKC-8K2P");
+  const [code, setCode] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    queueMicrotask(async () => {
-      try {
-        const res = await siswaService.getClassrooms();
-        const activeClassroom = res.items.find((c) => c.is_active) ?? res.items[0] ?? null;
-        setClassroom(activeClassroom);
-        if (activeClassroom) {
-          try {
-            const codeRes = await siswaService.getClassroomCode(activeClassroom.id);
-            if (codeRes?.code) {
-              setCode(codeRes.code);
-              return;
-            }
-          } catch {
-            // fallback nama + id
-          }
-          const derived = `SKC-${activeClassroom.name.replace(/[^a-zA-Z0-9]/g, "").slice(0, 3).toUpperCase()}${activeClassroom.id.slice(0, 3).toUpperCase()}`;
-          setCode(derived);
-        }
-      } catch (err) {
-        console.error("Gagal memuat data kelas:", err);
-      }
-    });
+  const loadCodeForClassroom = useCallback(async (target: ClassroomItem) => {
+    setErrorMessage(null);
+    const codeRes = await siswaService.getClassroomCode(target.id);
+    const sixChar = extractSixCharCode(codeRes);
+    if (sixChar) {
+      setCode(sixChar);
+    } else {
+      throw new Error("Kode kelas 6 karakter tidak tersedia dari server.");
+    }
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        setIsLoading(true);
+        setErrorMessage(null);
+        const res = await siswaService.getClassrooms();
+        if (!active) return;
+
+        const items = res.items ?? [];
+        setClassrooms(items);
+
+        let selected = items.find((c) => c.is_active) ?? items[0] ?? null;
+        if (!selected) {
+          // Otomatis buat kelas default jika guru belum memiliki kelas agar kode 6 digit langsung siap
+          selected = await siswaService.createClassroom("Kelas 1A");
+          if (!active) return;
+          setClassrooms([selected]);
+        }
+
+        setClassroom(selected);
+        await loadCodeForClassroom(selected);
+      } catch (err: unknown) {
+        if (!active) return;
+        console.error("Gagal memuat kode kelas:", err);
+        setErrorMessage(
+          err instanceof Error ? err.message : "Gagal memuat kode kelas dari server."
+        );
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [loadCodeForClassroom]);
+
+  const handleSelectClassroom = async (classroomId: string) => {
+    const next = classrooms.find((c) => c.id === classroomId);
+    if (!next || next.id === classroom?.id) return;
+    setClassroom(next);
+    setIsUpdating(true);
+    try {
+      await loadCodeForClassroom(next);
+    } catch (err: unknown) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Gagal memuat kode kelas."
+      );
+    } finally {
+      setIsUpdating(false);
+    }
+  };
 
   const handleCopy = () => {
     if (!code) return;
@@ -56,8 +107,9 @@ export default function ClassCodeCard() {
     setErrorMessage(null);
     try {
       const res = await siswaService.regenerateClassroomCode(classroom.id);
-      if (res?.code) {
-        setCode(res.code);
+      const sixChar = extractSixCharCode(res);
+      if (sixChar) {
+        setCode(sixChar);
       }
     } catch (err: unknown) {
       console.error("Gagal memperbarui kode kelas:", err);
@@ -73,15 +125,33 @@ export default function ClassCodeCard() {
       className={`bg-white rounded-3xl p-6 border border-slate-100 shadow-sm flex flex-col justify-between ${jakarta.className}`}
     >
       {/* Header Kartu */}
-      <div className="flex items-center gap-2 mb-4">
-        <span className="text-slate-700">
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-          </svg>
-        </span>
-        <h3 className="font-extrabold text-base text-slate-800">
-          Kode Bergabung Kelas
-        </h3>
+      <div className="flex items-center justify-between gap-2 mb-4">
+        <div className="flex items-center gap-2">
+          <span className="text-slate-700">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+          </span>
+          <h3 className="font-extrabold text-base text-slate-800">
+            Kode Bergabung Kelas (6 Karakter)
+          </h3>
+        </div>
+
+        {classrooms.length > 1 && classroom && (
+          <select
+            aria-label="Pilih kelas"
+            value={classroom.id}
+            onChange={(e) => handleSelectClassroom(e.target.value)}
+            disabled={isUpdating}
+            className="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-[#5B3DF5]"
+          >
+            {classrooms.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {/* Box Kode & QR Box */}
@@ -96,29 +166,34 @@ export default function ClassCodeCard() {
               {classroom.name}
             </p>
           )}
-          <h2 className="text-2xl sm:text-3xl font-black text-[#5B3DF5] tracking-wider">
-            {code}
+          <h2 className="text-2xl sm:text-3xl font-black text-[#5B3DF5] tracking-[0.22em]">
+            {isLoading ? "------" : code || "------"}
           </h2>
-          <p className="text-[11px] font-semibold text-[#5B3DF5]/80 mt-1 max-w-[200px] leading-relaxed">
-            Bagikan kode ini kepada siswa untuk bergabung di kelas Anda.
+          <p className="text-[11px] font-semibold text-[#5B3DF5]/80 mt-1 max-w-[220px] leading-relaxed">
+            Masukkan 6 karakter kode ini di aplikasi siswa untuk terhubung ke kelas Anda.
           </p>
         </div>
 
         {/* Kotak QR Code */}
         <button
           type="button"
-          onClick={() => setShowQrModal(true)}
-          className="w-28 h-28 bg-white border border-slate-200 rounded-2xl p-2.5 flex flex-col items-center justify-between shrink-0 shadow-sm hover:border-[#6342E8] hover:shadow-md transition cursor-pointer group"
+          onClick={() => code && setShowQrModal(true)}
+          disabled={!code || isLoading}
+          className="w-28 h-28 bg-white border border-slate-200 rounded-2xl p-2.5 flex flex-col items-center justify-between shrink-0 shadow-sm hover:border-[#6342E8] hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer group"
           title="Klik untuk memperbesar QR Code"
         >
           <div className="w-full flex-1 bg-white rounded-lg flex items-center justify-center p-1 overflow-hidden">
-            <QRCodeSVG
-              value={code}
-              size={60}
-              level="M"
-              bgColor="#FFFFFF"
-              fgColor="#1E1B4B"
-            />
+            {code ? (
+              <QRCodeSVG
+                value={code}
+                size={60}
+                level="M"
+                bgColor="#FFFFFF"
+                fgColor="#1E1B4B"
+              />
+            ) : (
+              <span className="text-[10px] font-bold text-slate-400">...</span>
+            )}
           </div>
           <span className="text-[10px] font-bold text-[#6342E8] group-hover:underline flex items-center gap-1">
             <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -134,7 +209,7 @@ export default function ClassCodeCard() {
         <button
           type="button"
           onClick={handleCopy}
-          disabled={!code}
+          disabled={!code || isLoading}
           className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center justify-center gap-2 cursor-pointer"
         >
           <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -146,7 +221,7 @@ export default function ClassCodeCard() {
         <button
           type="button"
           onClick={handleRegenerateCode}
-          disabled={isUpdating || !classroom}
+          disabled={isUpdating || isLoading || !classroom}
           className="flex-1 py-2.5 px-4 rounded-xl bg-[#5B3DF5] text-white text-xs font-bold hover:bg-[#4E31E2] disabled:opacity-60 disabled:cursor-not-allowed transition flex items-center justify-center gap-2 shadow-sm cursor-pointer"
         >
           <svg
@@ -169,7 +244,7 @@ export default function ClassCodeCard() {
       )}
 
       {/* Modal Tampilan Penuh QR Code untuk Smartboard & Siswa */}
-      {showQrModal && (
+      {showQrModal && code && (
         <div
           role="dialog"
           aria-modal="true"
@@ -203,7 +278,7 @@ export default function ClassCodeCard() {
             </div>
 
             <p className="text-xs text-slate-500 mb-6 leading-relaxed">
-              Arahkan kamera tablet atau ponsel siswa ke QR Code ini atau masukkan kode{" "}
+              Arahkan kamera tablet atau ponsel siswa ke QR Code ini atau masukkan kode 6 karakter{" "}
               <strong className="text-slate-800 font-bold">{code}</strong>.
             </p>
 

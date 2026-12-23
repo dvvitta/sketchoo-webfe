@@ -1,13 +1,14 @@
 "use client";
 
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { AuditLogItem } from "@/services/superadmin.service";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
 });
 
-interface ActivityReportRow {
+export interface ActivityReportRow {
   id: string;
   time: string;
   userName: string;
@@ -18,60 +19,35 @@ interface ActivityReportRow {
   avatarText: string;
 }
 
-const recentActivities: ActivityReportRow[] = [
-  {
-    id: "ACT-1",
-    time: "28 Apr, 14:32",
-    userName: "Andi Pratama",
-    activityType: "Menyelesaikan misi",
-    detail: "Sketch Challenge",
+function mapAuditLogToRow(log: AuditLogItem): ActivityReportRow {
+  const date = new Date(log.created_at);
+  const time = Number.isNaN(date.getTime())
+    ? log.created_at
+    : date.toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+  return {
+    id: log.id,
+    time,
+    userName: log.actor_user_id ? `Admin (${log.actor_user_id.slice(0, 6)})` : "Sistem",
+    activityType: log.action,
+    detail: log.target_id ? `${log.target_type} • ${log.target_id.slice(0, 8)}` : log.target_type,
     status: "Sukses",
-    avatarBg: "bg-amber-100",
-    avatarText: "text-amber-900",
-  },
-  {
-    id: "ACT-2",
-    time: "28 Apr, 14:20",
-    userName: "Siti Aisyah",
-    activityType: "Mengakses cerita",
-    detail: "Petualangan di Hutan",
-    status: "Sukses",
-    avatarBg: "bg-rose-100",
-    avatarText: "text-rose-800",
-  },
-  {
-    id: "ACT-3",
-    time: "28 Apr, 13:50",
-    userName: "Budi Santoso",
-    activityType: "Mengikuti kelas",
-    detail: "TK A",
-    status: "Sukses",
-    avatarBg: "bg-teal-100",
-    avatarText: "text-teal-800",
-  },
-  {
-    id: "ACT-4",
-    time: "28 Apr, 13:45",
-    userName: "Dewi Lestari",
-    activityType: "Membuat gambar",
-    detail: "Gambar Bebas",
-    status: "Sukses",
-    avatarBg: "bg-purple-100",
-    avatarText: "text-purple-800",
-  },
-  {
-    id: "ACT-5",
-    time: "28 Apr, 13:40",
-    userName: "Raka Setiawan",
-    activityType: "Menyelesaikan misi",
-    detail: "Mengenal Angka",
-    status: "Sukses",
-    avatarBg: "bg-sky-100",
-    avatarText: "text-sky-800",
-  },
-];
+    avatarBg: "bg-indigo-100",
+    avatarText: "text-indigo-800",
+  };
+}
 
-export default function RecentActivityTable() {
+export default function RecentActivityTable({
+  auditLogs = [],
+}: {
+  auditLogs?: AuditLogItem[];
+}) {
+  const rows = auditLogs.map(mapAuditLogToRow);
+
   return (
     <div
       className={`bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-2xs flex flex-col justify-between h-full ${jakarta.className}`}
@@ -101,37 +77,45 @@ export default function RecentActivityTable() {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 font-semibold text-slate-700">
-            {recentActivities.map((row) => (
-              <tr key={row.id} className="hover:bg-[#FAF9FF] transition-colors">
-                <td className="py-3 px-3 text-slate-500 whitespace-nowrap">
-                  {row.time}
-                </td>
-                <td className="py-3 px-3 whitespace-nowrap">
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className={`w-7 h-7 rounded-full ${row.avatarBg} ${row.avatarText} flex items-center justify-center font-extrabold text-[11px] shrink-0`}
-                    >
-                      {row.userName.charAt(0)}
-                    </div>
-                    <span className="font-extrabold text-slate-800">
-                      {row.userName}
-                    </span>
-                  </div>
-                </td>
-                <td className="py-3 px-3 text-slate-600 whitespace-nowrap">
-                  {row.activityType}
-                </td>
-                <td className="py-3 px-3 text-[#4F46E5] font-bold whitespace-nowrap">
-                  {row.detail}
-                </td>
-                <td className="py-3 px-3 whitespace-nowrap">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-emerald-700 text-[11px] font-bold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    {row.status}
-                  </span>
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-8 text-center text-slate-400">
+                  Belum ada log aktivitas tercatat.
                 </td>
               </tr>
-            ))}
+            ) : (
+              rows.map((row) => (
+                <tr key={row.id} className="hover:bg-[#FAF9FF] transition-colors">
+                  <td className="py-3 px-3 text-slate-500 whitespace-nowrap">
+                    {row.time}
+                  </td>
+                  <td className="py-3 px-3 whitespace-nowrap">
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`w-7 h-7 rounded-full ${row.avatarBg} ${row.avatarText} flex items-center justify-center font-extrabold text-[11px] shrink-0`}
+                      >
+                        {row.userName.charAt(0)}
+                      </div>
+                      <span className="font-extrabold text-slate-800">
+                        {row.userName}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="py-3 px-3 text-slate-600 whitespace-nowrap">
+                    {row.activityType}
+                  </td>
+                  <td className="py-3 px-3 text-[#4F46E5] font-bold whitespace-nowrap">
+                    {row.detail}
+                  </td>
+                  <td className="py-3 px-3 whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-emerald-700 text-[11px] font-bold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      {row.status}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

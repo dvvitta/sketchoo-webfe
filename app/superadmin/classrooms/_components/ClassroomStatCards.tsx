@@ -7,13 +7,23 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["500", "600", "700", "800"],
 });
 
-export default function ClassroomStatCards() {
+export default function ClassroomStatCards({
+  totalClasses = 0,
+  totalStudents = 0,
+  totalTeachers = 0,
+  totalSchools = 0,
+}: {
+  totalClasses?: number;
+  totalStudents?: number;
+  totalTeachers?: number;
+  totalSchools?: number;
+}) {
   const stats = [
     {
       id: "total-classes",
       label: "Total Kelas",
-      value: "24",
-      growth: "+2 kelas",
+      value: String(totalClasses),
+      growth: "Aktif",
       bgGradient: "from-[#EDE9FE] to-[#F3E8FF]",
       borderColor: "border-[#DDD6FE]/70",
       badgeBg: "bg-[#FBCFE8]/70",
@@ -26,8 +36,8 @@ export default function ClassroomStatCards() {
     {
       id: "total-students",
       label: "Total Siswa",
-      value: "720",
-      growth: "+48 siswa",
+      value: String(totalStudents),
+      growth: "Aktif",
       bgGradient: "from-[#DCFCE7] to-[#D1FAE5]",
       borderColor: "border-[#A7F3D0]/70",
       badgeBg: "bg-[#FED7AA]/80",
@@ -40,8 +50,8 @@ export default function ClassroomStatCards() {
     {
       id: "total-teachers",
       label: "Total Guru",
-      value: "48",
-      growth: "+3 guru",
+      value: String(totalTeachers),
+      growth: "Aktif",
       bgGradient: "from-[#FEF9C3] to-[#FEF3C7]",
       borderColor: "border-[#FDE68A]/70",
       badgeBg: "bg-[#FDE047]/50",
@@ -54,8 +64,8 @@ export default function ClassroomStatCards() {
     {
       id: "total-schools",
       label: "Total Sekolah",
-      value: "12",
-      growth: "+1 sekolah",
+      value: String(totalSchools),
+      growth: "Terdaftar",
       bgGradient: "from-[#E0F2FE] to-[#DBEAFE]",
       borderColor: "border-[#BFDBFE]/70",
       badgeBg: "bg-[#93C5FD]/50",

@@ -36,16 +36,6 @@ export default function LoginPage() {
     setIsLoading(true);
     setErrorMessage("");
 
-    // --- BYPASS SEMENTARA UNTUK TESTING SUPER ADMIN ---
-    if (email.trim().toLowerCase() === "superadmin@gmail.com") {
-      localStorage.setItem("auth_token", "dummy-superadmin-token");
-      localStorage.setItem("user_name", "Superadmin");
-      localStorage.setItem("user_role", "superadmin");
-      router.push("/superadmin/dashboard");
-      return;
-    }
-    // ------------------------------------------------
-
     try {
       const response = await authService.login({
         email,

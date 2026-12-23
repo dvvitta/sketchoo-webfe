@@ -21,70 +21,11 @@ export interface LeaderboardStudentItem {
   completedChallenges: number;
 }
 
-const defaultLeaderboardData: LeaderboardStudentItem[] = [
-  {
-    id: "LB-001",
-    rank: 1,
-    name: "Andi Pratama",
-    classroom: "TK A",
-    points: 12530,
-    lastActivity: "28 Apr 2025, 14:30",
-    status: "Aktif",
-    avatarBg: "bg-amber-100",
-    avatarText: "text-amber-900",
-    completedChallenges: 48,
-  },
-  {
-    id: "LB-002",
-    rank: 2,
-    name: "Siti Aisyah",
-    classroom: "TK B",
-    points: 11780,
-    lastActivity: "28 Apr 2025, 13:45",
-    status: "Aktif",
-    avatarBg: "bg-rose-100",
-    avatarText: "text-rose-800",
-    completedChallenges: 44,
-  },
-  {
-    id: "LB-003",
-    rank: 3,
-    name: "Budi Santoso",
-    classroom: "TK A",
-    points: 10920,
-    lastActivity: "28 Apr 2025, 12:20",
-    status: "Aktif",
-    avatarBg: "bg-sky-100",
-    avatarText: "text-sky-800",
-    completedChallenges: 41,
-  },
-  {
-    id: "LB-004",
-    rank: 4,
-    name: "Dewi Lestari",
-    classroom: "TK B",
-    points: 9850,
-    lastActivity: "27 Apr 2025, 16:10",
-    status: "Aktif",
-    avatarBg: "bg-purple-100",
-    avatarText: "text-purple-800",
-    completedChallenges: 37,
-  },
-  {
-    id: "LB-005",
-    rank: 5,
-    name: "Raka Setiawan",
-    classroom: "TK C",
-    points: 9210,
-    lastActivity: "27 Apr 2025, 15:50",
-    status: "Aktif",
-    avatarBg: "bg-emerald-100",
-    avatarText: "text-emerald-800",
-    completedChallenges: 35,
-  },
-];
-
-export default function LeaderboardTable() {
+export default function LeaderboardTable({
+  items = [],
+}: {
+  items?: LeaderboardStudentItem[];
+}) {
   const [scope, setScope] = useState<"Global" | "Per Kelas">("Global");
   const [searchTerm, setSearchTerm] = useState("");
   const [classFilter, setClassFilter] = useState("Semua Kelas");
@@ -92,7 +33,7 @@ export default function LeaderboardTable() {
   const [selectedStudent, setSelectedStudent] =
     useState<LeaderboardStudentItem | null>(null);
 
-  const filteredData = defaultLeaderboardData.filter((student) => {
+  const filteredData = items.filter((student) => {
     const matchesSearch = student.name
       .toLowerCase()
       .includes(searchTerm.toLowerCase());

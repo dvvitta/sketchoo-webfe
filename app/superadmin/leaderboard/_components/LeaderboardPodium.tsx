@@ -15,38 +15,22 @@ export interface PodiumParticipant {
   avatarText: string;
 }
 
-const defaultPodium: PodiumParticipant[] = [
-  {
-    rank: 2,
-    name: "Siti Aisyah",
-    points: "11.780",
-    avatarBg: "bg-rose-100",
-    avatarText: "text-rose-800",
-  },
-  {
-    rank: 1,
-    name: "Andi Pratama",
-    points: "12.530",
-    avatarBg: "bg-amber-100",
-    avatarText: "text-amber-900",
-  },
-  {
-    rank: 3,
-    name: "Budi Santoso",
-    points: "10.920",
-    avatarBg: "bg-sky-100",
-    avatarText: "text-sky-800",
-  },
-];
+const emptySlot = (rank: 1 | 2 | 3): PodiumParticipant => ({
+  rank,
+  name: "Belum ada",
+  points: "0",
+  avatarBg: "bg-slate-100",
+  avatarText: "text-slate-500",
+});
 
 export default function LeaderboardPodium({
-  items = defaultPodium,
+  items = [],
 }: {
   items?: PodiumParticipant[];
 }) {
-  const rank2 = items.find((i) => i.rank === 2) ?? defaultPodium[0];
-  const rank1 = items.find((i) => i.rank === 1) ?? defaultPodium[1];
-  const rank3 = items.find((i) => i.rank === 3) ?? defaultPodium[2];
+  const rank2 = items.find((i) => i.rank === 2) ?? emptySlot(2);
+  const rank1 = items.find((i) => i.rank === 1) ?? emptySlot(1);
+  const rank3 = items.find((i) => i.rank === 3) ?? emptySlot(3);
 
   return (
     <div

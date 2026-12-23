@@ -260,6 +260,7 @@ export default function StudentTable() {
 
   return (
     <div
+      id="student-table"
       className={`bg-white rounded-3xl p-4 sm:p-6 border border-slate-100 shadow-sm mt-6 ${jakarta.className}`}
     >
       {/* Header Tabel, Search, dan Tombol Tambah */}

@@ -7,13 +7,23 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["500", "600", "700", "800"],
 });
 
-export default function LeaderboardStats() {
+export default function LeaderboardStats({
+  totalPoints = "0",
+  totalParticipants = "0",
+  avgPoints = "0",
+  todayActivity = "0",
+}: {
+  totalPoints?: string;
+  totalParticipants?: string;
+  avgPoints?: string;
+  todayActivity?: string;
+}) {
   const miniStats = [
     {
       id: "total-points",
       label: "Total Poin",
-      value: "2.4M",
-      growth: "+12%",
+      value: totalPoints,
+      growth: "Live",
       bg: "bg-[#FEF9C3]/80 border-[#FDE68A]/70",
       icon: (
         <svg className="w-7 h-7 text-amber-400" fill="currentColor" viewBox="0 0 24 24">
@@ -24,8 +34,8 @@ export default function LeaderboardStats() {
     {
       id: "total-participants",
       label: "Total Peserta",
-      value: "12.530",
-      growth: "+8%",
+      value: totalParticipants,
+      growth: "Live",
       bg: "bg-[#EDE9FE]/80 border-[#DDD6FE]/70",
       icon: (
         <svg className="w-7 h-7 text-[#6D28D9]" fill="currentColor" viewBox="0 0 24 24">
@@ -36,8 +46,8 @@ export default function LeaderboardStats() {
     {
       id: "avg-points",
       label: "Rata-rata Poin",
-      value: "8.750",
-      growth: "+10%",
+      value: avgPoints,
+      growth: "Live",
       bg: "bg-[#FEF3C7]/70 border-[#FDE68A]/70",
       icon: (
         <svg className="w-7 h-7 text-amber-500" fill="currentColor" viewBox="0 0 24 24">
@@ -48,8 +58,8 @@ export default function LeaderboardStats() {
     {
       id: "today-activity",
       label: "Aktivitas Hari Ini",
-      value: "24.8K",
-      growth: "+15%",
+      value: todayActivity,
+      growth: "Live",
       bg: "bg-[#E0E7FF]/80 border-[#C7D2FE]/70",
       icon: (
         <svg className="w-7 h-7 text-[#4F46E5]" fill="currentColor" viewBox="0 0 24 24">

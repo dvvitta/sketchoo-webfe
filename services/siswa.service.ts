@@ -76,7 +76,8 @@ export interface ClassroomItem {
   id: string;
   school_id: string;
   name: string;
-  join_code: string | null;
+  grade_label?: string | null;
+  join_code?: string | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -110,10 +111,13 @@ export const siswaService = {
   },
 
   // Buat kelas baru (untuk generate kode): POST /api/v1/admin/classrooms
-  createClassroom: (name: string) => {
+  createClassroom: (name: string, gradeLabel?: string) => {
     return apiFetch<ClassroomItem>("/admin/classrooms", {
       method: "POST",
-      body: JSON.stringify({ name }),
+      body: JSON.stringify({
+        name,
+        ...(gradeLabel ? { grade_label: gradeLabel } : {}),
+      }),
     });
   },
 

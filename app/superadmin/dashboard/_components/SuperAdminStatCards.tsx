@@ -1,19 +1,30 @@
 "use client";
 
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { SuperadminDashboardData } from "@/services/superadmin.service";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
 });
 
-export default function SuperAdminStatCards() {
+interface SuperAdminStatCardsProps {
+  dashboard?: SuperadminDashboardData | null;
+  totalSchools?: number | null;
+  isLoading?: boolean;
+}
+
+export default function SuperAdminStatCards({
+  dashboard,
+  totalSchools,
+  isLoading = false,
+}: SuperAdminStatCardsProps) {
   const stats = [
     {
       id: "users",
-      value: "12.530",
-      label: "Total Pengguna",
-      growth: "+12%",
+      value: isLoading ? "..." : String(dashboard?.active_school_memberships ?? 0),
+      label: "Admin Sekolah Aktif",
+      growth: "Aktif",
       bgGradient: "from-[#EDE9FE] to-[#DDD6FE]",
       borderColor: "border-[#D8B4FE]/40",
       iconColor: "text-[#6D28D9]",
@@ -32,9 +43,9 @@ export default function SuperAdminStatCards() {
     },
     {
       id: "classes",
-      value: "350",
-      label: "Total Kelas",
-      growth: "+8%",
+      value: isLoading ? "..." : String(dashboard?.active_schools ?? 0),
+      label: "Sekolah Aktif",
+      growth: "Aktif",
       bgGradient: "from-[#E0F7FA] to-[#CCFBF1]",
       borderColor: "border-[#99F6E4]/60",
       iconColor: "text-[#0284C7]",
@@ -53,9 +64,9 @@ export default function SuperAdminStatCards() {
     },
     {
       id: "points",
-      value: "89.7K",
-      label: "Total Poin",
-      growth: "+15%",
+      value: isLoading ? "..." : String(totalSchools ?? dashboard?.active_schools ?? 0),
+      label: "Total Sekolah Terdaftar",
+      growth: "Terdaftar",
       bgGradient: "from-[#FEF9C3] to-[#FDE68A]/70",
       borderColor: "border-[#FDE047]/60",
       iconColor: "text-[#EAB308]",
@@ -74,9 +85,9 @@ export default function SuperAdminStatCards() {
     },
     {
       id: "activities",
-      value: "2.4K",
-      label: "Total Aktivitas Hari Ini",
-      growth: "+20%",
+      value: isLoading ? "..." : String(dashboard?.active_sessions ?? 0),
+      label: "Sesi Belajar Aktif",
+      growth: "Live",
       bgGradient: "from-[#E0E7FF] to-[#DBEAFE]",
       borderColor: "border-[#BFDBFE]/60",
       iconColor: "text-[#4F46E5]",

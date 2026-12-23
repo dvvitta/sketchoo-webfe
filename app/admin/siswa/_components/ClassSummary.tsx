@@ -59,7 +59,7 @@ export default function ClassSummary() {
         </div>
 
         <Link
-          href="#"
+          href="#student-table"
           className="text-xs font-bold text-[#6342E8] hover:underline flex items-center gap-1"
         >
           Lihat Detail &rarr;
