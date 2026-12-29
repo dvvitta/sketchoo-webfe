@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { usePortalAuthGuard } from "@/lib/auth";
 import SuperAdminSidebar from "../dashboard/_components/SuperAdminSidebar";
 import PlatformInfoCard, {
   PlatformInfoData,
@@ -24,6 +25,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export default function SuperAdminSettingsPage() {
+  const { isAuthorized } = usePortalAuthGuard("superadmin");
   const [platformInfo, setPlatformInfo] = useState<PlatformInfoData>({
     appName: "SKETCHOO",
     description:
@@ -71,6 +73,10 @@ export default function SuperAdminSettingsPage() {
     setSavedToast(true);
     setTimeout(() => setSavedToast(false), 3000);
   };
+
+  if (!isAuthorized) {
+    return null;
+  }
 
   return (
     <div className={`flex min-h-screen bg-[#F5F3FF] ${jakarta.className}`}>

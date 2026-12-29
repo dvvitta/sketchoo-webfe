@@ -5,6 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/auth.service";
+import {
+  clearWebSession,
+  getPortalHomePath,
+  normalizeRole,
+  saveWebSession,
+} from "@/lib/auth";
 
 interface AuthUser {
   name?: string;
@@ -46,26 +52,25 @@ export default function LoginPage() {
       const payload = rawResponse.data ?? rawResponse;
       const userObj = payload.user ?? {};
 
-      // Simpan token dan profil ke localStorage
-      if (payload.access_token) {
-        localStorage.setItem("auth_token", payload.access_token);
-      }
-      if (payload.refresh_token) {
-        localStorage.setItem("refresh_token", payload.refresh_token);
-      }
-      localStorage.setItem("user_name", userObj.name || userObj.nama || "Administrator");
-      localStorage.setItem("user_role", userObj.role || "admin");
-
       // Normalisasi role (mendukung "superadmin", "SUPER_ADMIN", "Super Admin")
-      const normalizedRole = String(userObj.role || "")
-        .toLowerCase()
-        .replace(/[^a-z]/g, "");
+      const normalizedRole = normalizeRole(userObj.role);
 
-      if (normalizedRole === "superadmin") {
-        router.push("/superadmin/dashboard");
-      } else {
-        router.push("/admin/dashboard");
+      if (normalizedRole !== "superadmin" && normalizedRole !== "admin") {
+        clearWebSession();
+        setErrorMessage(
+          "Akun siswa atau pembelajar hanya dapat masuk melalui aplikasi mobile SKETCHOO."
+        );
+        return;
       }
+
+      saveWebSession({
+        accessToken: payload.access_token,
+        refreshToken: payload.refresh_token,
+        userName: userObj.name || userObj.nama,
+        role: normalizedRole,
+      });
+
+      router.push(getPortalHomePath(normalizedRole));
     } catch (err: unknown) {
       if (err instanceof Error) {
         setErrorMessage(err.message);

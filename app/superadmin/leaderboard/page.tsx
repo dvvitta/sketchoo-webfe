@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { usePortalAuthGuard } from "@/lib/auth";
 import SuperAdminSidebar from "../dashboard/_components/SuperAdminSidebar";
 import SuperAdminHeader from "../dashboard/_components/SuperAdminHeader";
 import LeaderboardPodium from "./_components/LeaderboardPodium";
@@ -13,6 +14,12 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export default function SuperAdminLeaderboardPage() {
+  const { isAuthorized } = usePortalAuthGuard("superadmin");
+
+  if (!isAuthorized) {
+    return null;
+  }
+
   return (
     <div className={`flex min-h-screen bg-[#F5F3FF] ${jakarta.className}`}>
       {/* Sidebar Kiri */}

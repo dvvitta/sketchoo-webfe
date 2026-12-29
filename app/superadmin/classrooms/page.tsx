@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { usePortalAuthGuard } from "@/lib/auth";
 import SuperAdminSidebar from "../dashboard/_components/SuperAdminSidebar";
 import SuperAdminHeader from "../dashboard/_components/SuperAdminHeader";
 import ClassroomStatCards from "./_components/ClassroomStatCards";
@@ -32,7 +32,7 @@ function mapSchoolToRow(item: SchoolItem): ClassroomRowItem {
 }
 
 export default function SuperAdminClassroomsPage() {
-  const router = useRouter();
+  const { isAuthorized } = usePortalAuthGuard("superadmin");
   const [classrooms, setClassrooms] =
     useState<ClassroomRowItem[]>([]);
   const [isRemote, setIsRemote] = useState(true);
@@ -46,15 +46,9 @@ export default function SuperAdminClassroomsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    if (!isAuthorized) return;
     let active = true;
     (async () => {
-      const token =
-        typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
-      if (!token) {
-        router.replace("/auth/login");
-        return;
-      }
-
       try {
         const res = await superadminService.getSchools({ limit: 100 });
         if (!active) return;
@@ -67,7 +61,11 @@ export default function SuperAdminClassroomsPage() {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [isAuthorized]);
+
+  if (!isAuthorized) {
+    return null;
+  }
 
   const handleAddClassroom = async (e: React.FormEvent) => {
     e.preventDefault();

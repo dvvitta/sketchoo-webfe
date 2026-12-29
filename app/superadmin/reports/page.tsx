@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { usePortalAuthGuard } from "@/lib/auth";
 import SuperAdminSidebar from "../dashboard/_components/SuperAdminSidebar";
 import SuperAdminHeader from "../dashboard/_components/SuperAdminHeader";
 import ReportStatCards from "./_components/ReportStatCards";
@@ -22,7 +22,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export default function SuperAdminReportsPage() {
-  const router = useRouter();
+  const { isAuthorized } = usePortalAuthGuard("superadmin");
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[] | undefined>(
     undefined
   );
@@ -31,14 +31,9 @@ export default function SuperAdminReportsPage() {
   );
 
   useEffect(() => {
+    if (!isAuthorized) return;
     let active = true;
     (async () => {
-      const token =
-        typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
-      if (!token) {
-        router.replace("/auth/login");
-        return;
-      }
       try {
         const [logsRes, dashRes] = await Promise.allSettled([
           superadminService.getAuditLogs({ limit: 10 }),
@@ -58,7 +53,11 @@ export default function SuperAdminReportsPage() {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [isAuthorized]);
+
+  if (!isAuthorized) {
+    return null;
+  }
   return (
     <div className={`flex min-h-screen bg-[#F5F3FF] ${jakarta.className}`}>
       {/* Sidebar Kiri */}

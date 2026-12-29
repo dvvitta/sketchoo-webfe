@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import ChatbotActionCard from "@/components/chatbotActionCard";
+import type { ChatResponse, PendingAction } from "@/lib/agent/types";
+import { fetchWithAuth } from "@/lib/api";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -13,20 +16,28 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   suggestions?: string[];
+  steps?: string[];
+  actions?: PendingAction[];
 }
 
 const INITIAL_MESSAGE: Message = {
   id: "welcome",
   role: "assistant",
   content:
-    "Halo! Ada yang ingin kamu tanyakan soal **SKETCHOO**—mulai dari cara main, fitur belajar, portal guru, sampai arsitektur & dataset chatbot?",
+    "Halo Bapak/Ibu Guru! 👋 Aku bisa membaca data kelas, merekap progres siswa, menambah atau memindahkan siswa, dan menjawab pertanyaan seputar SKETCHOO. Setiap perubahan data selalu minta konfirmasi dulu.",
   suggestions: [
-    "Apa itu Sketchoo?",
-    "Fitur unggulannya apa?",
-    "Cara mainnya gimana?",
-    "Arsitektur & Dataset AI",
+    "Rekap progres siswa saya",
+    "Siapa yang belum aktif belajar?",
+    "Lihat kode kelas",
+    "Apa saja fitur Sketchoo?",
   ],
 };
+
+/** Teks yang dikirim ke agent, termasuk usulan yang pernah ditampilkan. */
+function toHistoryContent(msg: Message): string {
+  if (!msg.actions?.length) return msg.content;
+  return `${msg.content}\nUsulan: ${msg.actions.map((a) => a.summary).join("; ")}`;
+}
 
 function renderFormattedText(text: string) {
   return text.split("\n").map((line, lineIdx) => {
@@ -55,7 +66,11 @@ function renderFormattedText(text: string) {
   });
 }
 
-export default function ChatbotWidget() {
+export default function ChatbotWidget({
+  onDataChanged,
+}: {
+  onDataChanged?: () => void;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
   const [input, setInput] = useState("");
@@ -86,21 +101,21 @@ export default function ChatbotWidget() {
     setIsLoading(true);
 
     try {
-      const res = await fetch("/api/chat", {
+      const res = await fetchWithAuth("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: nextMessages.map((m) => ({
+          messages: nextMessages.filter((m) => !m.id.startsWith("err-")).map((m) => ({
             role: m.role,
-            content: m.content,
+            content: toHistoryContent(m),
           })),
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data?.error || "Gagal menghubungi asisten.");
+      const payload = await res.json().catch(() => null);
+      if (!res.ok || !payload) {
+        throw new Error(payload?.error || "Gagal menghubungi asisten.");
       }
+      const data = payload as ChatResponse;
 
       nextIdRef.current += 1;
       const botMsg: Message = {
@@ -108,17 +123,22 @@ export default function ChatbotWidget() {
         role: "assistant",
         content: data.reply,
         suggestions: data.suggestions,
+        steps: data.steps,
+        actions: data.actions,
       };
       setMessages((prev) => [...prev, botMsg]);
-    } catch {
+    } catch (err) {
       nextIdRef.current += 1;
       setMessages((prev) => [
         ...prev,
         {
           id: `err-${nextIdRef.current}`,
           role: "assistant",
+          // TypeError berarti jaringan putus; selain itu pesannya dari server.
           content:
-            "Koneksi sedang bermasalah. Coba kirim ulang pertanyaanmu beberapa saat lagi.",
+            err instanceof Error && !(err instanceof TypeError)
+              ? err.message
+              : "Koneksi sedang bermasalah. Coba kirim ulang pertanyaanmu beberapa saat lagi.",
         },
       ]);
     } finally {
@@ -135,6 +155,16 @@ export default function ChatbotWidget() {
     setMessages([INITIAL_MESSAGE]);
   };
 
+  const handleActionsDone = (report: string, dataChanged: boolean) => {
+    nextIdRef.current += 1;
+    const id = `bot-${nextIdRef.current}`;
+    setMessages((prev) => [
+      ...prev,
+      { id, role: "assistant", content: report },
+    ]);
+    if (dataChanged) onDataChanged?.();
+  };
+
   return (
     <div
       className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end ${jakarta.className}`}
@@ -143,7 +173,7 @@ export default function ChatbotWidget() {
       {isOpen && (
         <div
           role="dialog"
-          aria-label="Asisten Panduan SKETCHOO"
+          aria-label="Asisten Admin Guru SKETCHOO"
           className="mb-3 w-[calc(100vw-2rem)] sm:w-[380px] h-[500px] max-h-[75vh] bg-white rounded-3xl shadow-[0_20px_60px_rgba(91,61,245,0.2)] border border-purple-100 flex flex-col overflow-hidden"
         >
           {/* Header */}
@@ -166,10 +196,10 @@ export default function ChatbotWidget() {
               </div>
               <div>
                 <h3 className="font-bold text-sm leading-tight tracking-tight">
-                  Sketchoo Assistant
+                  Asisten Admin Guru
                 </h3>
                 <p className="text-[11px] text-purple-100/90 font-medium mt-0.5">
-                  Panduan fitur, kelas &amp; sistem AI
+                  Data kelas, progres & panduan
                 </p>
               </div>
             </div>
@@ -273,7 +303,7 @@ export default function ChatbotWidget() {
                                   d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
                                 />
                               </svg>
-                              <span>Gangguan Koneksi</span>
+                              <span>Gagal</span>
                             </span>
                           )}
                         </div>
@@ -281,6 +311,19 @@ export default function ChatbotWidget() {
                       {renderFormattedText(msg.content)}
                     </div>
                   </div>
+
+                  {msg.steps && msg.steps.length > 0 && (
+                    <p className="text-[11px] text-slate-500">
+                      Langkah: {msg.steps.join(" → ")}
+                    </p>
+                  )}
+
+                  {msg.actions && msg.actions.length > 0 && (
+                    <ChatbotActionCard
+                      actions={msg.actions}
+                      onDone={handleActionsDone}
+                    />
+                  )}
 
                   {/* Quick Reply Suggestions */}
                   {!isUser && msg.suggestions && msg.suggestions.length > 0 && (
@@ -323,7 +366,7 @@ export default function ChatbotWidget() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Tanya seputar SKETCHOO..."
+              placeholder="Tanya atau minta bantuan..."
               disabled={isLoading}
               className="flex-1 min-w-0 text-xs sm:text-sm bg-[#F6F4FD] text-[#181A2A] placeholder:text-slate-400 rounded-full px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#6C47FF]/35 border border-transparent focus:border-[#6C47FF]/30"
             />
@@ -388,7 +431,7 @@ export default function ChatbotWidget() {
               />
             </svg>
             <span className="text-xs sm:text-sm font-bold tracking-tight pr-0.5">
-              Tanya Sketchoo
+              Asisten Guru
             </span>
           </>
         )}

@@ -63,8 +63,7 @@ export default function FaqSection() {
           </div>
 
           <p className="text-sm text-slate-500 leading-relaxed max-w-sm">
-            Tinggalkan email Anda atau langsung tanya asisten chatbot di pojok
-            kanan bawah.
+            Tinggalkan email Anda dan tim kami akan membantu menjawab.
           </p>
 
           <form

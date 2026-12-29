@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { usePortalAuthGuard } from "@/lib/auth";
 import Sidebar from "./_components/Sidebar";
 import Header from "./_components/Header";
 import StatCards from "./_components/StatCards";
@@ -13,6 +14,7 @@ import { DashboardData, StudentItem, siswaService } from "@/services/siswa.servi
 
 export default function AdminDashboardPage() {
   const router = useRouter();
+  const { isAuthorized } = usePortalAuthGuard("admin");
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [students, setStudents] = useState<StudentItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -56,17 +58,16 @@ export default function AdminDashboardPage() {
   }, [router]);
 
   useEffect(() => {
-    const token =
-      typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
-    if (!token) {
-      router.replace("/auth/login");
-      return;
-    }
+    if (!isAuthorized) return;
 
     queueMicrotask(() => {
       fetchDashboardData();
     });
-  }, [router, fetchDashboardData]);
+  }, [isAuthorized, fetchDashboardData]);
+
+  if (!isAuthorized) {
+    return null;
+  }
 
   return (
     <div className="flex min-h-screen bg-[#F8F9FC] relative">

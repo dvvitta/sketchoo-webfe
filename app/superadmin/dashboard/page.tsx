@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePortalAuthGuard } from "@/lib/auth";
 import SuperAdminSidebar from "./_components/SuperAdminSidebar";
 import SuperAdminHeader from "./_components/SuperAdminHeader";
 import SuperAdminStatCards from "./_components/SuperAdminStatCards";
@@ -15,21 +15,15 @@ import {
 } from "@/services/superadmin.service";
 
 export default function SuperAdminDashboardPage() {
-  const router = useRouter();
+  const { isAuthorized } = usePortalAuthGuard("superadmin");
   const [dashboard, setDashboard] = useState<SuperadminDashboardData | null>(null);
   const [totalSchools, setTotalSchools] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    if (!isAuthorized) return;
     let active = true;
     (async () => {
-      const token =
-        typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
-      if (!token) {
-        router.replace("/auth/login");
-        return;
-      }
-
       try {
         const [dashRes, schoolsRes] = await Promise.allSettled([
           superadminService.getDashboard(),
@@ -52,7 +46,11 @@ export default function SuperAdminDashboardPage() {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [isAuthorized]);
+
+  if (!isAuthorized) {
+    return null;
+  }
 
   return (
     <div className="flex min-h-screen bg-[#F5F3FF]">

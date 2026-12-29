@@ -11,16 +11,35 @@ async function tryRefreshToken(baseUrl: string): Promise<string | null> {
       try {
         const res = await fetch(`${baseUrl}/auth/refresh`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "X-App-Portal": "web",
+          },
           body: JSON.stringify({ refresh_token: refreshToken }),
         });
         if (!res.ok) return null;
         const json = await res.json().catch(() => null);
         const payload = json?.data ?? json;
         if (payload?.access_token) {
+          const role = String(payload?.user?.role || "")
+            .toLowerCase()
+            .replace(/[^a-z]/g, "");
+          if (role && role !== "admin" && role !== "superadmin") {
+            localStorage.removeItem("auth_token");
+            localStorage.removeItem("refresh_token");
+            localStorage.removeItem("user_name");
+            localStorage.removeItem("user_role");
+            return null;
+          }
           localStorage.setItem("auth_token", payload.access_token);
           if (payload.refresh_token) {
             localStorage.setItem("refresh_token", payload.refresh_token);
+          }
+          if (role === "admin" || role === "superadmin") {
+            localStorage.setItem("user_role", role);
+          }
+          if (payload?.user?.name) {
+            localStorage.setItem("user_name", payload.user.name);
           }
           return payload.access_token as string;
         }
@@ -35,14 +54,39 @@ async function tryRefreshToken(baseUrl: string): Promise<string | null> {
   return refreshPromise;
 }
 
+// Backend URL default mengarah ke production backend rnd1 jika env tidak diset
+function getBaseUrl(): string {
+  return (
+    process.env.NEXT_PUBLIC_API_URL || "https://api.strkom.id/api/v1"
+  ).replace(/\/+$/, "");
+}
+
+/** Fetch ke route internal Next.js (mis. /api/chat) dengan token guru. */
+export async function fetchWithAuth(
+  url: string,
+  options: RequestInit = {}
+): Promise<Response> {
+  const execute = (token: string | null) =>
+    fetch(url, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers,
+      },
+    });
+
+  const response = await execute(localStorage.getItem("auth_token"));
+  if (response.status !== 401) return response;
+  const newToken = await tryRefreshToken(getBaseUrl());
+  return newToken ? execute(newToken) : response;
+}
+
 export async function apiFetch<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
-  // Backend URL default mengarah ke production backend rnd1 jika env tidak diset
-  const rawBaseUrl =
-    process.env.NEXT_PUBLIC_API_URL || "https://api.strkom.id/api/v1";
-  const baseUrl = rawBaseUrl.replace(/\/+$/, "");
+  const baseUrl = getBaseUrl();
 
   const token =
     typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;

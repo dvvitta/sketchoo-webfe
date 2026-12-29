@@ -23,7 +23,11 @@ export const authService = {
   login: (payload: LoginPayload) => {
     return apiFetch<LoginResponse>("/auth/login", {
       method: "POST",
+      headers: { "X-App-Portal": "web" },
       body: JSON.stringify(payload),
     });
+  },
+  getMe: () => {
+    return apiFetch<{ user: LoginResponse["user"] }>("/users/me");
   },
 };

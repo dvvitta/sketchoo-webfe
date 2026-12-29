@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { usePortalAuthGuard } from "@/lib/auth";
 import SuperAdminSidebar from "../dashboard/_components/SuperAdminSidebar";
 import SuperAdminHeader from "../dashboard/_components/SuperAdminHeader";
 import ContentStatCards from "./_components/ContentStatCards";
@@ -16,6 +17,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export default function SuperAdminContentPage() {
+  const { isAuthorized } = usePortalAuthGuard("superadmin");
   const [contents, setContents] = useState<ContentRowItem[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [title, setTitle] = useState("");
@@ -49,6 +51,10 @@ export default function SuperAdminContentPage() {
   const handleDeleteContent = (id: string) => {
     setContents((prev) => prev.filter((item) => item.id !== id));
   };
+
+  if (!isAuthorized) {
+    return null;
+  }
 
   return (
     <div className={`flex min-h-screen bg-[#F5F3FF] ${jakarta.className}`}>

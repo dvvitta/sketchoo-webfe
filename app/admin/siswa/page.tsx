@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { usePortalAuthGuard } from "@/lib/auth";
 import Sidebar from "../dashboard/_components/Sidebar";
 import Header from "../dashboard/_components/Header";
 import ClassCodeCard from "./_components/ClassCodeCard";
@@ -9,16 +9,12 @@ import ClassSummary from "./_components/ClassSummary";
 import StudentTable from "./_components/StudentTable";
 
 export default function KelolaSiswaPage() {
-  const router = useRouter();
+  const { isAuthorized } = usePortalAuthGuard("admin");
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  useEffect(() => {
-    const token =
-      typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
-    if (!token) {
-      router.replace("/auth/login");
-    }
-  }, [router]);
+  if (!isAuthorized) {
+    return null;
+  }
 
   return (
     <div className="flex min-h-screen bg-[#F8F9FC] relative">
