@@ -98,15 +98,17 @@ export default function AdminDashboardPage() {
         )}
 
         {/* Kartu Statistik */}
-        <StatCards
-          dashboard={dashboard}
-          students={students}
-          isLoading={isLoading}
-        />
+        <div className="mb-6">
+          <StatCards
+            dashboard={dashboard}
+            students={students}
+            isLoading={isLoading}
+          />
+        </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* Kolom Kiri: Chart dan Materi */}
-          <div className="xl:col-span-2">
+          <div className="xl:col-span-2 space-y-6">
             <ProgressChart
               dashboard={dashboard}
               students={students}
@@ -116,7 +118,7 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Kolom Kanan: Aktivitas Terbaru dan Ranking */}
-          <div className="xl:col-span-1">
+          <div className="xl:col-span-1 space-y-6">
             <RecentActivities
               sessions={dashboard?.recent_sessions ?? []}
               isLoading={isLoading}

@@ -20,6 +20,133 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Global Dark Mode Support (Uniform Purple-Slate Theme) */
+html.dark {
+  --background: #12101f;
+  --foreground: #f8fafc;
+  color-scheme: dark;
+}
+
+html.dark body {
+  background: #12101f;
+  color: #f8fafc;
+}
+
+html.dark main,
+html.dark section,
+html.dark table,
+html.dark th,
+html.dark td,
+html.dark label,
+html.dark p,
+html.dark span:not(.bg-red-500):not(.bg-emerald-500):not(.bg-rose-500),
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4 {
+  color: #f8fafc;
+}
+
+html.dark .bg-\[\#F8F9FC\],
+html.dark main .bg-\[\#F8F9FD\],
+html.dark main .bg-\[\#E8F8F0\],
+html.dark main .bg-\[\#FFF4E4\],
+html.dark main .bg-\[\#FEECEB\],
+html.dark main .bg-\[\#F3EFFE\],
+html.dark main .bg-\[\#F3EFFE\]\/60,
+html.dark main .bg-\[\#EBF7F2\],
+html.dark main .bg-slate-50,
+html.dark main .bg-slate-50\/50,
+html.dark main .bg-slate-50\/80,
+html.dark main .bg-slate-100,
+html.dark main .bg-gray-50,
+html.dark main .bg-gray-100,
+html.dark main .bg-indigo-50,
+html.dark main .bg-purple-50,
+html.dark main .bg-violet-50,
+html.dark main .bg-blue-50,
+html.dark main .bg-sky-50,
+html.dark main .bg-teal-50,
+html.dark main .bg-emerald-50,
+html.dark main .bg-amber-50,
+html.dark main .bg-orange-50,
+html.dark main .bg-pink-50,
+html.dark main .bg-rose-50,
+html.dark main .bg-\[\#FAF8FF\],
+html.dark main .bg-\[\#F3F1FC\],
+html.dark main .bg-\[\#EFEFFD\],
+html.dark main .bg-\[\#F6F4FD\] {
+  background-color: #25213d !important;
+}
+
+html.dark main .bg-\[\#D9D7FC\],
+html.dark main .bg-\[\#C5EED9\],
+html.dark main .bg-\[\#FFE5BF\],
+html.dark main .bg-\[\#FCD2D0\] {
+  background-color: #312b52 !important;
+}
+
+html.dark main [class*="bg-white"] {
+  background-color: #1b182e !important;
+  color: #f8fafc !important;
+}
+
+html.dark main .rounded-2xl,
+html.dark main .rounded-3xl {
+  border: 1px solid rgba(167, 139, 250, 0.22);
+}
+
+html.dark main .text-\[\#6342E8\],
+html.dark main .text-\[\#7C5CFC\],
+html.dark main .text-\[\#6C47FF\] {
+  color: #c4b5fd !important;
+}
+
+html.dark main .text-emerald-600 {
+  color: #34d399 !important;
+}
+
+html.dark main .text-amber-600 {
+  color: #fbbf24 !important;
+}
+
+html.dark main .text-rose-500,
+html.dark main .text-rose-600 {
+  color: #fb7185 !important;
+}
+
+html.dark .border-slate-200,
+html.dark .border-slate-200\/70,
+html.dark .border-slate-100,
+html.dark .border-purple-100,
+html.dark .border-purple-100\/70 {
+  border-color: rgba(167, 139, 250, 0.22) !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #12101f !important;
+  color: #f8fafc !important;
+  border-color: rgba(167, 139, 250, 0.35) !important;
+}
+
+@keyframes adminFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+main {
+  animation: adminFadeIn 0.22s ease-out;
 }
 
 @keyframes drawStroke {

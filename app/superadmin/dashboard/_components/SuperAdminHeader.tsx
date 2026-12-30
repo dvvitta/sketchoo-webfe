@@ -9,6 +9,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export default function SuperAdminHeader() {
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [headerInfo, setHeaderInfo] = useState({
     date: "",
     name: "Superadmin",
@@ -29,7 +30,9 @@ export default function SuperAdminHeader() {
       let storedName = "Superadmin";
       if (typeof window !== "undefined") {
         const saved = localStorage.getItem("user_name");
-        if (saved) storedName = saved;
+        const savedEmail = localStorage.getItem("user_email");
+        if (saved && saved !== "null") storedName = saved;
+        else if (savedEmail) storedName = savedEmail.split("@")[0];
       }
 
       setHeaderInfo({
@@ -74,25 +77,46 @@ export default function SuperAdminHeader() {
         </div>
 
         {/* Tombol Notifikasi */}
-        <button
-          type="button"
-          className="relative w-10 h-10 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-slate-50 shadow-xs transition"
-        >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setIsNotifOpen((prev) => !prev)}
+            className="relative w-10 h-10 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-slate-50 shadow-xs transition cursor-pointer"
+            aria-label="Notifikasi"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-            />
-          </svg>
-          <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white" />
-        </button>
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+              />
+            </svg>
+          </button>
+
+          {isNotifOpen && (
+            <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl border border-slate-200 shadow-xl p-4 z-50">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+                <h4 className="text-xs font-extrabold text-[#1E1B4B]">Notifikasi</h4>
+                <button
+                  type="button"
+                  onClick={() => setIsNotifOpen(false)}
+                  className="text-[11px] font-semibold text-slate-500 hover:text-[#6B4DF6] cursor-pointer"
+                >
+                  Tutup
+                </button>
+              </div>
+              <p className="text-xs text-slate-500 py-4 text-center">
+                Belum ada notifikasi baru.
+              </p>
+            </div>
+          )}
+        </div>
 
         {/* Avatar Bulat */}
         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#8B72FA] to-[#6B4DF6] text-white font-extrabold text-sm flex items-center justify-center shadow-sm shrink-0">

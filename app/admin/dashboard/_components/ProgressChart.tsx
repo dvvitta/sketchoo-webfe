@@ -14,6 +14,17 @@ interface ProgressChartProps {
   isLoading?: boolean;
 }
 
+const DAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"] as const;
+
+function getDayIndex(isoDate: string | null): number | null {
+  if (!isoDate) return null;
+  const d = new Date(isoDate);
+  if (Number.isNaN(d.getTime())) return null;
+  // JS getDay(): 0 = Sun, 1 = Mon ... 6 = Sat -> convert to 0 = Sen ... 6 = Min
+  const jsDay = d.getDay();
+  return jsDay === 0 ? 6 : jsDay - 1;
+}
+
 export default function ProgressChart({
   dashboard,
   students = [],
@@ -28,7 +39,17 @@ export default function ProgressChart({
   const progressPercent =
     totalStudents > 0
       ? Math.min(100, Math.round((activeStudents / totalStudents) * 100))
-      : 100;
+      : 0;
+
+  const sessions = dashboard?.recent_sessions ?? [];
+  const countsByDay = new Array<number>(7).fill(0);
+  sessions.forEach((sess) => {
+    const idx = getDayIndex(sess.started_at);
+    if (idx !== null) countsByDay[idx] += 1;
+  });
+
+  const maxCount = Math.max(1, ...countsByDay);
+  const hasSessionData = sessions.length > 0;
 
   return (
     <div
@@ -47,66 +68,55 @@ export default function ProgressChart({
         </div>
 
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 bg-slate-50 px-3.5 py-1.5 rounded-full border border-slate-200">
-          <span>{isLoading ? "Memuat..." : `${activeStudents} Siswa Aktif`}</span>
+          <span>
+            {isLoading
+              ? "Memuat..."
+              : `${activeStudents} Siswa Aktif (${progressPercent}%)`}
+          </span>
         </div>
       </div>
 
-      <div className="relative w-full h-56 pt-2">
-        <div className="absolute inset-0 flex flex-col justify-between pointer-events-none text-[11px] font-semibold text-slate-400">
-          <div className="border-b border-slate-100 pb-1">100%</div>
-          <div className="border-b border-slate-100 pb-1">75%</div>
-          <div className="border-b border-slate-100 pb-1">50%</div>
-          <div className="border-b border-slate-100 pb-1">25%</div>
-          <div>0%</div>
+      {isLoading ? (
+        <div className="h-52 rounded-2xl bg-slate-100 animate-pulse" />
+      ) : !hasSessionData ? (
+        <div className="h-52 rounded-2xl bg-[#FAF8FF] flex flex-col items-center justify-center text-center px-4">
+          <p className="text-xs font-bold text-slate-500">
+            Belum ada sesi aktivitas kelas yang tercatat minggu ini.
+          </p>
+          <p className="text-[11px] text-slate-400 mt-1">
+            Grafik akan otomatis terisi saat siswa memulai sesi belajar di aplikasi.
+          </p>
         </div>
-
-        <div className="absolute top-[48px] right-2 bg-[#6342E8] text-white text-[11px] font-bold px-2 py-0.5 rounded-md shadow-sm z-10">
-          {isLoading ? "..." : `${progressPercent}%`}
+      ) : (
+        <div className="h-52 flex items-end gap-3 sm:gap-5 px-3 pt-6 pb-2 bg-[#FAF8FF] rounded-2xl">
+          {DAYS.map((day, idx) => {
+            const count = countsByDay[idx];
+            const heightPct =
+              count === 0 ? 6 : Math.max(16, Math.round((count / maxCount) * 100));
+            return (
+              <div
+                key={day}
+                className="flex-1 flex flex-col items-center gap-2 h-full justify-end"
+              >
+                <span className="text-xs font-extrabold text-[#6342E8]">
+                  {count}
+                </span>
+                <div
+                  className={`w-full max-w-[38px] rounded-t-xl transition-all ${
+                    count === 0
+                      ? "bg-slate-200/70"
+                      : "bg-gradient-to-t from-[#6342E8] to-[#9B82FF]"
+                  }`}
+                  style={{ height: `${heightPct}%` }}
+                />
+                <span className="text-[11px] font-semibold text-slate-500">
+                  {day}
+                </span>
+              </div>
+            );
+          })}
         </div>
-
-        <svg
-          viewBox="0 0 600 200"
-          className="w-full h-full pl-8 pr-4 overflow-visible"
-          preserveAspectRatio="none"
-        >
-          <defs>
-            <linearGradient id="purpleGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#6342E8" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#6342E8" stopOpacity="0.0" />
-            </linearGradient>
-          </defs>
-
-          <path
-            d="M 20 120 Q 90 60 160 85 T 300 50 T 440 60 L 440 200 L 20 200 Z"
-            fill="url(#purpleGradient)"
-          />
-
-          <path
-            d="M 20 120 Q 90 60 160 85 T 300 50 T 440 60"
-            fill="none"
-            stroke="#6342E8"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-          />
-
-          <circle cx="20" cy="120" r="4.5" fill="#6342E8" />
-          <circle cx="100" cy="90" r="4.5" fill="#6342E8" />
-          <circle cx="190" cy="100" r="4.5" fill="#6342E8" />
-          <circle cx="275" cy="65" r="4.5" fill="#6342E8" />
-          <circle cx="365" cy="80" r="4.5" fill="#6342E8" />
-          <circle cx="560" cy="72" r="4.5" fill="#6342E8" />
-        </svg>
-
-        <div className="flex justify-between pl-9 pr-3 pt-3 text-xs font-semibold text-slate-500">
-          <span>Sen</span>
-          <span>Sel</span>
-          <span>Rab</span>
-          <span>Kam</span>
-          <span>Jum</span>
-          <span>Sab</span>
-          <span>Min</span>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

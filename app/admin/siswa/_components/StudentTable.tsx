@@ -48,8 +48,14 @@ export default function StudentTable() {
     setIsLoading(true);
     setErrorMessage("");
     try {
-      const data = await siswaService.getStudents();
-      setStudents(data.items);
+      const allItems: StudentItem[] = [];
+      let cursor: string | undefined = undefined;
+      do {
+        const data = await siswaService.getStudents({ limit: 100, cursor });
+        allItems.push(...(data.items ?? []));
+        cursor = data.next_cursor ?? undefined;
+      } while (cursor);
+      setStudents(allItems);
     } catch (err: unknown) {
       if (err instanceof Error) {
         setErrorMessage(err.message);
@@ -244,7 +250,7 @@ export default function StudentTable() {
 
   // Filter berdasarkan nama
   const filteredStudents = students.filter((s) =>
-    s.name.toLowerCase().includes(searchTerm.toLowerCase())
+    (s.name || "").toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const getAvatarColor = (index: number) => {
@@ -260,7 +266,6 @@ export default function StudentTable() {
 
   return (
     <div
-      id="student-table"
       className={`bg-white rounded-3xl p-4 sm:p-6 border border-slate-100 shadow-sm mt-6 ${jakarta.className}`}
     >
       {/* Header Tabel, Search, dan Tombol Tambah */}
@@ -397,9 +402,21 @@ export default function StudentTable() {
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-3">
                         <div
-                          className={`w-8 h-8 rounded-full ${colors.bg} ${colors.text} flex items-center justify-center font-bold text-xs shrink-0`}
+                          className={`w-8 h-8 rounded-full ${colors.bg} ${colors.text} flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden`}
                         >
-                          {student.name.charAt(0).toUpperCase()}
+                          {student.avatar_url || student.avatar || student.avatarUrl ? (
+                            <img
+                              src={
+                                (student.avatar_url ||
+                                  student.avatar ||
+                                  student.avatarUrl) as string
+                              }
+                              alt={student.name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            student.name.charAt(0).toUpperCase()
+                          )}
                         </div>
                         <span className="font-extrabold text-slate-800">
                           {student.name}
@@ -598,7 +615,7 @@ export default function StudentTable() {
                     type="text"
                     required
                     autoFocus
-                    placeholder="Contoh: Siti Aisyah"
+                    placeholder="Contoh: Devita Anggraeni"
                     value={newStudentName}
                     onChange={(e) => setNewStudentName(e.target.value)}
                     className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#6342E8] transition"

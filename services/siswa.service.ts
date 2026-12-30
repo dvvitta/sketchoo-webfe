@@ -6,6 +6,9 @@ export interface StudentItem {
   school_id: string;
   classroom_id: string | null;
   name: string;
+  avatar?: string | null;
+  avatar_url?: string | null;
+  avatarUrl?: string | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;

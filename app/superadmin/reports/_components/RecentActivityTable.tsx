@@ -122,7 +122,7 @@ export default function RecentActivityTable({
 
       {/* Pagination */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-2 mt-5 pt-3 border-t border-slate-100 text-xs text-slate-500 font-medium">
-        <span>Menampilkan 1–5 dari 1.000 data</span>
+        <span>Menampilkan {rows.length} data</span>
 
         <div className="flex items-center gap-1">
           <button

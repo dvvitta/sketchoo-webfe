@@ -1,43 +1,43 @@
 "use client";
 
-import { useState } from "react";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import {
+  AuditLogItem,
+  SuperadminDashboardData,
+} from "@/services/superadmin.service";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
 });
 
-export default function UserGrowthChart() {
-  const [period, setPeriod] = useState("30 Hari Terakhir");
+interface UserGrowthChartProps {
+  dashboard?: SuperadminDashboardData | null;
+  auditLogs?: AuditLogItem[];
+  isLoading?: boolean;
+}
 
-  const points = [
-    { x: 40, y: 155, label: "1 Apr" },
-    { x: 78, y: 138 },
-    { x: 116, y: 132 },
-    { x: 154, y: 122 },
-    { x: 192, y: 135, label: "7 Apr" },
-    { x: 230, y: 112 },
-    { x: 268, y: 120 },
-    { x: 306, y: 105 },
-    { x: 344, y: 92, label: "14 Apr" },
-    { x: 382, y: 108 },
-    { x: 420, y: 98 },
-    { x: 458, y: 78, label: "21 Apr" },
-    { x: 496, y: 84 },
-    { x: 534, y: 68 },
-    { x: 572, y: 42, label: "28 Apr", highlight: true },
-    { x: 605, y: 56 },
-  ];
+export default function UserGrowthChart({
+  dashboard,
+  auditLogs = [],
+  isLoading = false,
+}: UserGrowthChartProps) {
+  const groupedByDate = auditLogs.reduce<Record<string, number>>((acc, item) => {
+    const day = new Intl.DateTimeFormat("id-ID", {
+      day: "numeric",
+      month: "short",
+    }).format(new Date(item.created_at));
+    acc[day] = (acc[day] || 0) + 1;
+    return acc;
+  }, {});
 
-  const polylinePoints = points.map((p) => `${p.x},${p.y}`).join(" ");
-  const areaPoints = `40,185 ${polylinePoints} 605,185`;
+  const bars = Object.entries(groupedByDate).slice(-7);
+  const maxVal = Math.max(1, ...bars.map(([, count]) => count));
 
   return (
     <div
-      className={`bg-white rounded-3xl p-6 border border-slate-100 shadow-xs flex flex-col justify-between ${jakarta.className}`}
+      className={`bg-white rounded-3xl p-6 border border-slate-100 shadow-xs flex flex-col justify-between h-full ${jakarta.className}`}
     >
-      {/* Header Kartu */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
           <span className="text-[#6B4DF6]">
@@ -46,131 +46,60 @@ export default function UserGrowthChart() {
             </svg>
           </span>
           <h3 className="font-extrabold text-base text-[#1E1B4B]">
-            Pertumbuhan Pengguna
+            Ringkasan Aktivitas &amp; Keanggotaan
           </h3>
         </div>
-
-        <select
-          value={period}
-          onChange={(e) => setPeriod(e.target.value)}
-          className="bg-[#F8F7FE] border border-slate-200/80 text-xs font-bold text-slate-600 rounded-full px-3.5 py-1.5 focus:outline-none focus:border-[#6B4DF6] cursor-pointer"
-        >
-          <option value="30 Hari Terakhir">30 Hari Terakhir</option>
-          <option value="7 Hari Terakhir">7 Hari Terakhir</option>
-          <option value="Tahun Ini">Tahun Ini</option>
-        </select>
+        <span className="text-[11px] font-bold text-[#6B4DF6] bg-[#F8F7FE] px-3 py-1 rounded-full">
+          Database Live
+        </span>
       </div>
 
-      {/* Area Chart SVG */}
-      <div className="relative w-full overflow-x-auto">
-        <svg viewBox="0 0 640 215" className="w-full h-auto min-w-[460px]">
-          <defs>
-            <linearGradient id="userGrowthFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.0" />
-            </linearGradient>
-          </defs>
+      {/* Ringkasan angka real dari database */}
+      <div className="grid grid-cols-3 gap-3 mb-5">
+        <div className="p-3 rounded-2xl bg-[#FAF9FF] border border-purple-100/60">
+          <p className="text-[11px] font-semibold text-slate-500">Sekolah Aktif</p>
+          <p className="text-lg font-extrabold text-[#1E1B4B] mt-0.5">
+            {isLoading ? "..." : (dashboard?.active_schools ?? 0)}
+          </p>
+        </div>
+        <div className="p-3 rounded-2xl bg-[#FAF9FF] border border-purple-100/60">
+          <p className="text-[11px] font-semibold text-slate-500">Admin / Guru</p>
+          <p className="text-lg font-extrabold text-[#1E1B4B] mt-0.5">
+            {isLoading ? "..." : (dashboard?.active_school_memberships ?? 0)}
+          </p>
+        </div>
+        <div className="p-3 rounded-2xl bg-[#FAF9FF] border border-purple-100/60">
+          <p className="text-[11px] font-semibold text-slate-500">Sesi Aktif</p>
+          <p className="text-lg font-extrabold text-[#1E1B4B] mt-0.5">
+            {isLoading ? "..." : (dashboard?.active_sessions ?? 0)}
+          </p>
+        </div>
+      </div>
 
-          {/* Horizontal Grid Lines & Y-Axis Labels */}
-          {[
-            { y: 35, label: "15K" },
-            { y: 85, label: "10K" },
-            { y: 135, label: "5K" },
-            { y: 185, label: "0" },
-          ].map((row) => (
-            <g key={row.label}>
-              <text
-                x="28"
-                y={row.y + 4}
-                textAnchor="end"
-                className="fill-slate-400 text-[11px] font-semibold"
-              >
-                {row.label}
-              </text>
-              <line
-                x1="40"
-                y1={row.y}
-                x2="615"
-                y2={row.y}
-                stroke="#F1F5F9"
-                strokeWidth="1.5"
-              />
-            </g>
-          ))}
-
-          {/* Area Gradient */}
-          <polygon points={areaPoints} fill="url(#userGrowthFill)" />
-
-          {/* Garis Utama */}
-          <polyline
-            fill="none"
-            stroke="#6B4DF6"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            points={polylinePoints}
-          />
-
-          {/* Titik-titik Data */}
-          {points.map((pt, idx) => (
-            <g key={idx}>
-              {pt.highlight ? (
-                <>
-                  {/* Tooltip Pill */}
-                  <g transform={`translate(${pt.x - 125}, ${pt.y - 34})`}>
-                    <rect
-                      width="135"
-                      height="26"
-                      rx="13"
-                      fill="#FFFFFF"
-                      stroke="#E2E8F0"
-                      strokeWidth="1"
-                    />
-                    <circle cx="14" cy="13" r="3.5" fill="#6B4DF6" />
-                    <text
-                      x="24"
-                      y="17"
-                      className="fill-[#4F46E5] text-[11px] font-extrabold"
-                    >
-                      12.530 pengguna
-                    </text>
-                  </g>
-                  {/* Highlight Node */}
-                  <circle
-                    cx={pt.x}
-                    cy={pt.y}
-                    r="6"
-                    fill="#FFFFFF"
-                    stroke="#6B4DF6"
-                    strokeWidth="3.5"
-                  />
-                </>
-              ) : (
-                <circle
-                  cx={pt.x}
-                  cy={pt.y}
-                  r="3.2"
-                  fill="#FFFFFF"
-                  stroke="#6B4DF6"
-                  strokeWidth="2"
+      {/* Grafik batang berdasarkan audit log nyata */}
+      {isLoading ? (
+        <div className="h-36 rounded-2xl bg-slate-100 animate-pulse" />
+      ) : bars.length === 0 ? (
+        <div className="h-36 rounded-2xl bg-[#FAF9FF] flex items-center justify-center text-xs font-medium text-slate-400">
+          Belum ada aktivitas tercatat untuk ditampilkan di grafik.
+        </div>
+      ) : (
+        <div className="h-36 flex items-end gap-3 px-2 pt-4 pb-1 bg-[#FAF9FF] rounded-2xl">
+          {bars.map(([label, count]) => {
+            const heightPct = Math.max(15, Math.round((count / maxVal) * 100));
+            return (
+              <div key={label} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                <span className="text-[11px] font-extrabold text-[#6B4DF6]">{count}</span>
+                <div
+                  className="w-full max-w-[36px] rounded-t-xl bg-gradient-to-t from-[#6B4DF6] to-[#A78BFA] transition-all"
+                  style={{ height: `${heightPct}%` }}
                 />
-              )}
-
-              {/* X-Axis Labels */}
-              {pt.label && (
-                <text
-                  x={pt.x}
-                  y="206"
-                  textAnchor="middle"
-                  className="fill-slate-400 text-[11px] font-semibold"
-                >
-                  {pt.label}
-                </text>
-              )}
-            </g>
-          ))}
-        </svg>
-      </div>
+                <span className="text-[10px] font-semibold text-slate-500 truncate">{label}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

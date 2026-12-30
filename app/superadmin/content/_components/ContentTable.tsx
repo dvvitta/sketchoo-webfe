@@ -419,7 +419,7 @@ export default function ContentTable({
 
       {/* Pagination Footer */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500 font-medium">
-        <span>Menampilkan 1–{filteredContents.length} dari 248 data</span>
+        <span>Menampilkan {filteredContents.length} data</span>
 
         <div className="flex items-center gap-1.5">
           <button

@@ -77,10 +77,14 @@ export default function SuperAdminReportsPage() {
         {/* Baris 2: Tren Aktivitas Pengguna (Kiri) & Distribusi Pengguna (Kanan) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
           <div className="lg:col-span-8">
-            <ActivityTrendChart />
+            <ActivityTrendChart auditLogs={auditLogs} />
           </div>
           <div className="lg:col-span-4">
-            <UserDistributionCard />
+            <UserDistributionCard
+              activeSchools={dashboard?.active_schools ?? 0}
+              activeMemberships={dashboard?.active_school_memberships ?? 0}
+              activeSessions={dashboard?.active_sessions ?? 0}
+            />
           </div>
         </div>
 

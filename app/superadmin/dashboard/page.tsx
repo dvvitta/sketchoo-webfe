@@ -10,6 +10,7 @@ import PlatformActivities from "./_components/PlatformActivities";
 import QuickManagement from "./_components/QuickManagement";
 import LatestAnnouncements from "./_components/LatestAnnouncements";
 import {
+  AuditLogItem,
   SuperadminDashboardData,
   superadminService,
 } from "@/services/superadmin.service";
@@ -18,6 +19,7 @@ export default function SuperAdminDashboardPage() {
   const { isAuthorized } = usePortalAuthGuard("superadmin");
   const [dashboard, setDashboard] = useState<SuperadminDashboardData | null>(null);
   const [totalSchools, setTotalSchools] = useState<number | null>(null);
+  const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -25,9 +27,10 @@ export default function SuperAdminDashboardPage() {
     let active = true;
     (async () => {
       try {
-        const [dashRes, schoolsRes] = await Promise.allSettled([
+        const [dashRes, schoolsRes, logsRes] = await Promise.allSettled([
           superadminService.getDashboard(),
           superadminService.getSchools({ limit: 100 }),
+          superadminService.getAuditLogs({ limit: 10 }),
         ]);
         if (!active) return;
 
@@ -36,6 +39,9 @@ export default function SuperAdminDashboardPage() {
         }
         if (schoolsRes.status === "fulfilled") {
           setTotalSchools(schoolsRes.value.items.length);
+        }
+        if (logsRes.status === "fulfilled") {
+          setAuditLogs(logsRes.value.items);
         }
       } catch (err) {
         console.error("Gagal memuat dashboard superadmin:", err);
@@ -71,10 +77,14 @@ export default function SuperAdminDashboardPage() {
         {/* Baris 2: Grafik Pertumbuhan Pengguna (Kiri) & Aktivitas Platform (Kanan) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
           <div className="lg:col-span-7">
-            <UserGrowthChart />
+            <UserGrowthChart
+              dashboard={dashboard}
+              auditLogs={auditLogs}
+              isLoading={isLoading}
+            />
           </div>
           <div className="lg:col-span-5">
-            <PlatformActivities />
+            <PlatformActivities auditLogs={auditLogs} isLoading={isLoading} />
           </div>
         </div>
 
@@ -84,7 +94,7 @@ export default function SuperAdminDashboardPage() {
             <QuickManagement />
           </div>
           <div className="lg:col-span-6">
-            <LatestAnnouncements />
+            <LatestAnnouncements auditLogs={auditLogs} isLoading={isLoading} />
           </div>
         </div>
       </main>

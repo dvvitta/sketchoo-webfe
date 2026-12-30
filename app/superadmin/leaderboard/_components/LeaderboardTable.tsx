@@ -271,7 +271,7 @@ export default function LeaderboardTable({
 
       {/* Pagination Footer */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500 font-medium">
-        <span>Menampilkan 1–{filteredData.length} dari 12.530 data</span>
+        <span>Menampilkan {filteredData.length} data</span>
 
         <div className="flex items-center gap-1.5">
           <button
