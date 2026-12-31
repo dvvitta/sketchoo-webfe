@@ -26,6 +26,48 @@ export interface ToolDefinition {
 const GEMINI_OPENAI_URL =
   "https://generativelanguage.googleapis.com/v1beta/openai";
 const REQUEST_TIMEOUT_MS = 25_000;
+const KEY_COOLDOWN_MS = 60_000;
+const keyCooldownUntil = new Map<string, number>();
+
+function resolveGeminiApiKeys(): string[] {
+  const rawValues = [
+    process.env.GEMINI_API_KEY,
+    process.env.GEMINI_API_KEYS,
+    ...Array.from({ length: 10 }, (_, idx) => process.env[`GEMINI_API_KEY_${idx + 1}`]),
+  ];
+  const seen = new Set<string>();
+  const keys: string[] = [];
+  for (const raw of rawValues) {
+    if (!raw) continue;
+    for (const part of raw.split(/[\s,;]+/)) {
+      const clean = part.trim();
+      if (clean && !seen.has(clean)) {
+        seen.add(clean);
+        keys.push(clean);
+      }
+    }
+  }
+  return keys;
+}
+
+function orderedGeminiApiKeys(): string[] {
+  const keys = resolveGeminiApiKeys();
+  if (keys.length <= 1) return keys;
+  const now = Date.now();
+  const active = keys.filter((k) => (keyCooldownUntil.get(k) ?? 0) <= now);
+  const cooled = keys.filter((k) => (keyCooldownUntil.get(k) ?? 0) > now);
+  return [...active, ...cooled];
+}
+
+function shouldRetryWithNextKey(status: number): boolean {
+  return status === 400 || status === 401 || status === 403 || status === 429 || status >= 500;
+}
+
+class HttpStatusError extends Error {
+  constructor(public readonly status: number) {
+    super(`HTTP ${status}`);
+  }
+}
 
 async function postJson(
   url: string,
@@ -42,8 +84,41 @@ async function postJson(
     body: JSON.stringify(body),
     signal: AbortSignal.any([signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) throw new HttpStatusError(res.status);
   return res.json();
+}
+
+async function postJsonWithFallback(
+  url: string,
+  body: unknown,
+  signal: AbortSignal
+) {
+  const keys = orderedGeminiApiKeys();
+  if (keys.length === 0) {
+    throw new Error("GEMINI_API_KEY belum diisi.");
+  }
+
+  let lastError: unknown;
+  for (let i = 0; i < keys.length; i++) {
+    const apiKey = keys[i]!;
+    try {
+      const result = await postJson(url, apiKey, body, signal);
+      keyCooldownUntil.delete(apiKey);
+      return result;
+    } catch (err) {
+      lastError = err;
+      if (signal.aborted) throw err;
+      const canRetry =
+        i < keys.length - 1 &&
+        (!(err instanceof HttpStatusError) || shouldRetryWithNextKey(err.status));
+      if (canRetry) {
+        keyCooldownUntil.set(apiKey, Date.now() + KEY_COOLDOWN_MS);
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastError;
 }
 
 /** Satu giliran LLM. Melempar error jika Gemini tidak bisa menjawab. */
@@ -52,11 +127,8 @@ export async function chatCompletion(
   tools: ToolDefinition[],
   signal: AbortSignal
 ): Promise<LlmMessage> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("GEMINI_API_KEY belum diisi.");
-  const data = await postJson(
+  const data = await postJsonWithFallback(
     `${GEMINI_OPENAI_URL}/chat/completions`,
-    apiKey,
     {
       model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
       messages,
@@ -77,12 +149,10 @@ export async function embedTexts(
   texts: string[],
   signal: AbortSignal
 ): Promise<number[][] | null> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return null;
+  if (resolveGeminiApiKeys().length === 0) return null;
   try {
-    const data = await postJson(
+    const data = await postJsonWithFallback(
       `${GEMINI_OPENAI_URL}/embeddings`,
-      apiKey,
       {
         model: process.env.GEMINI_EMBEDDING_MODEL || "gemini-embedding-001",
         input: texts,
