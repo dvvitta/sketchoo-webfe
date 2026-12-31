@@ -406,3 +406,42 @@ main {
     stroke-dashoffset: 0 !important;
   }
 }
+
+/* Landing page */
+@keyframes landingDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.landing-draw {
+  stroke-dasharray: 1 1.1;
+  animation: landingDraw 0.55s ease-in-out both;
+}
+
+@keyframes landingDrift {
+  from {
+    transform: translateY(40px) rotate(-7deg);
+  }
+  to {
+    transform: translateY(-40px) rotate(6deg);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .landing-drift {
+      animation: landingDrift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-draw {
+    animation: none;
+  }
+}

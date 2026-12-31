@@ -1,23 +1,23 @@
-import Navbar from "@/components/navbar";
-import HeroSection from "@/components/heroSection";
-import FeatureCards from "@/components/featureCards";
-import ExploreSection from "@/components/exploreSection";
-import AboutSection from "@/components/aboutSection";
-import TestimonialsSection from "@/components/testimonialsSection";
-import FaqSection from "@/components/faqSection";
-import Footer from "@/components/footer";
+import LandingNav from "@/components/landing/nav";
+import Hero from "@/components/landing/hero";
+import Playground from "@/components/landing/playground";
+import Modes from "@/components/landing/modes";
+import School from "@/components/landing/school";
+import Faq from "@/components/landing/faq";
+import LandingFooter from "@/components/landing/footer";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-white text-[#181A2A] antialiased selection:bg-purple-100 selection:text-[#6C47FF]">
-      <Navbar />
-      <HeroSection />
-      <FeatureCards />
-      <ExploreSection />
-      <AboutSection />
-      <TestimonialsSection />
-      <FaqSection />
-      <Footer />
-    </main>
+    <>
+      <LandingNav />
+      <main className="bg-white font-sans antialiased selection:bg-[#ff5d8a] selection:text-white">
+        <Hero />
+        <Playground />
+        <Modes />
+        <School />
+        <Faq />
+      </main>
+      <LandingFooter />
+    </>
   );
 }
