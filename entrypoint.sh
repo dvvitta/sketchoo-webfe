@@ -19,5 +19,14 @@ echo "Starting Nginx reverse proxy on port 80..."
 nginx -g "daemon off;" &
 nginx_pid=$!
 
-# Wait for Nginx process
-wait "$nginx_pid"
+# Stop the container when either process dies, so Docker's restart policy brings
+# both back (otherwise Nginx keeps serving 502 after a Next.js crash).
+# Polling, because BusyBox `wait -n` does not return when a child is killed by a signal.
+while kill -0 "$node_pid" 2>/dev/null && kill -0 "$nginx_pid" 2>/dev/null; do
+  sleep 2 &
+  wait $!
+done
+
+echo "Next.js or Nginx exited unexpectedly, stopping container..."
+kill -TERM "$node_pid" "$nginx_pid" 2>/dev/null || true
+exit 1
